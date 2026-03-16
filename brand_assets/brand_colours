@@ -1,0 +1,10 @@
+    --primary-100:#FFFFFF;
+    --primary-200:#e0e0e0;
+    --primary-300:#9b9b9b;
+    --accent-100:#333333;
+    --accent-200:#b9b9b9;
+    --text-100:#FFFFFF;
+    --text-200:#e0e0e0;
+    --bg-100:#ED1B24;
+    --bg-200:#ff3a35;
+    --bg-300:#ff5e4e;

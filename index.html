@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GMS – Gjøvik Motor Service</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rubik:wght@300;400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              red: '#ED1B24',
+              redLight: '#ff3a35',
+              dark: '#333333',
+              darker: '#222222',
+              muted: '#808080',
+              light: '#f4f4f4',
+            }
+          },
+          fontFamily: {
+            heading: ['Oswald', 'sans-serif'],
+            body: ['Rubik', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: 'Rubik', sans-serif; color: #808080; margin: 0; background: #111; }
+    h1,h2,h3,h4,h5 { font-family: 'Oswald', sans-serif; }
+
+    /* ── Buttons ── */
+    .btn-red {
+      display: inline-block;
+      background: #ED1B24;
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 12px 28px;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      transition: background 0.18s, transform 0.14s, opacity 0.14s;
+    }
+    .btn-red:hover  { background: #c8151d; transform: translateY(-2px); }
+    .btn-red:active { transform: translateY(0); opacity: 0.85; }
+    .btn-red:focus-visible { outline: 3px solid #ED1B24; outline-offset: 3px; }
+
+    .btn-outline {
+      display: inline-block;
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 11px 28px;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.45);
+      transition: border-color 0.18s, background 0.18s;
+    }
+    .btn-outline:hover  { border-color: #ED1B24; color: #ED1B24; }
+    .btn-outline:active { background: rgba(237,27,36,0.1); }
+
+    /* ── Nav ── */
+    .nav-link {
+      color: #c8c8c8;
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 4px 0;
+      position: relative;
+      transition: color 0.15s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0; right: 0;
+      height: 2px;
+      background: #ED1B24;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.22s ease;
+    }
+    .nav-link:hover { color: #fff; }
+    .nav-link:hover::after { transform: scaleX(1); }
+    .nav-link:focus-visible { outline: 2px solid #ED1B24; outline-offset: 2px; }
+
+    /* ── Product cards ── */
+    .product-card {
+      background: #1a1a1a;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+    .product-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #ED1B24, #ff5e4e);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s ease;
+    }
+    .product-card:hover {
+      box-shadow: 0 12px 40px rgba(237,27,36,0.2), 0 4px 16px rgba(0,0,0,0.5);
+      transform: translateY(-5px);
+    }
+    .product-card:hover::after { transform: scaleX(1); }
+
+    /* Bike image smooth scale */
+    .bike-img-wrap {
+      overflow: hidden;
+      background: #141414;
+    }
+    .bike-img-wrap img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .product-card:hover .bike-img-wrap img {
+      transform: scale(1.13);
+    }
+
+    /* ── Category boxes ── */
+    .cat-box { position: relative; overflow: hidden; display: block; text-decoration: none; background: #111; }
+    .cat-box img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0.45;
+                   transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.3s; }
+    .cat-box:hover img { transform: scale(1.09); opacity: 0.6; }
+    .cat-box .cat-label {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
+      padding: 20px;
+      background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.1) 55%, transparent 100%);
+    }
+    .cat-box .cat-label span {
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(16px, 3vw, 22px);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+      transition: color 0.2s;
+    }
+    .cat-box:hover .cat-label span { color: #ED1B24; }
+    .cat-box .cat-label .cat-arrow {
+      display: inline-block;
+      color: #ED1B24;
+      font-size: 18px;
+      margin-top: 4px;
+      opacity: 0;
+      transform: translateX(-8px);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .cat-box:hover .cat-label .cat-arrow { opacity: 1; transform: translateX(0); }
+    .cat-box:focus-visible { outline: 3px solid #ED1B24; }
+
+    /* ── Section diagonal clip ── */
+    .clip-wedge-down {
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 56px), 0 100%);
+      padding-bottom: 56px;
+      position: relative; z-index: 2;
+    }
+    .clip-wedge-up {
+      clip-path: polygon(0 56px, 100% 0, 100% 100%, 0 100%);
+      margin-top: -56px;
+      padding-top: calc(80px + 56px);
+      position: relative; z-index: 1;
+    }
+
+    /* Ghost text watermark */
+    .ghost-text {
+      position: absolute;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: clamp(80px, 18vw, 180px);
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.025);
+      user-select: none;
+      pointer-events: none;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    /* Section tag pill */
+    .section-tag {
+      display: inline-block;
+      background: #ED1B24;
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    /* Stat block */
+    .stat-block { text-align: left; }
+    .stat-block .num {
+      color: #ED1B24;
+      font-family: 'Oswald', sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1;
+      display: block;
+    }
+    .stat-block .unit {
+      color: #aaa;
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* ── Footer links ── */
+    .foot-link {
+      color: #666; font-family: 'Rubik',sans-serif; font-size: 14px; text-decoration: none;
+      transition: color 0.15s;
+    }
+    .foot-link:hover { color: #ED1B24; }
+
+    /* ── Mobile menu ── */
+    #mobile-menu { display: none; }
+    #mobile-menu.open { display: block; }
+
+    /* Hamburger */
+    .hb { display: block; width: 22px; height: 2px; background: #c8c8c8; margin: 5px 0; transition: background 0.15s; }
+    button.ham:hover .hb { background: #ED1B24; }
+
+    /* ── Responsive ── */
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex !important; }
+      .ham { display: none !important; }
+    }
+    @media (max-width: 767px) {
+      .desktop-nav { display: none !important; }
+
+      /* ============================================================
+         FULL MOBILE LAYOUT — applies at ≤767 px
+         ============================================================ */
+
+      /* ── Top bar: stack address + phone vertically ── */
+      .top-bar-inner {
+        flex-direction: column !important;
+        gap: 2px !important;
+        text-align: center;
+      }
+
+      /* ── Hero section ── */
+      .hero-section {
+        min-height: auto !important;
+        padding-bottom: 0 !important;
+      }
+      .hero-main-content {
+        padding: 40px 20px 220px 20px !important;
+      }
+      .hero-bike-img {
+        height: 55% !important;
+        max-width: 90% !important;
+        right: 50% !important;
+        transform: translateX(50%) !important;
+        opacity: 0.45 !important;
+      }
+
+      /* ── GSX-8R promo ── */
+      .promo-text-col {
+        padding: 36px 20px 24px !important;
+        min-width: 0 !important;
+      }
+      .promo-img-col {
+        min-height: 220px !important;
+        padding: 20px !important;
+        min-width: 0 !important;
+      }
+
+      /* ── 40-year section ── */
+      .forty-year-section {
+        padding: 48px 20px !important;
+      }
+      .forty-year-logo {
+        width: 100% !important;
+        max-width: 260px !important;
+      }
+
+      /* ── Models grid ── */
+      .models-section {
+        padding: 44px 16px !important;
+      }
+
+      /* ── V-Strom promo ── */
+      .vstrom-img-col {
+        min-height: 200px !important;
+        min-width: 0 !important;
+      }
+      .vstrom-text-col {
+        padding: 32px 20px !important;
+        min-width: 0 !important;
+      }
+
+      /* ── Categories: 2 col stays but smaller ── */
+      .categories-grid {
+        max-width: 100% !important;
+        gap: 6px !important;
+      }
+
+      /* ── Filter bars ── */
+      .filter-sticky-bar {
+        padding: 12px 16px !important;
+      }
+      .filter-row {
+        gap: 8px !important;
+      }
+      .filter-label {
+        min-width: 58px !important;
+        font-size: 10px !important;
+      }
+      .filter-row-pills {
+        overflow-x: auto !important;
+        flex-wrap: nowrap !important;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 2px;
+        gap: 5px !important;
+      }
+      /* smaller pills on mobile */
+      .filter-row-pills button,
+      .filter-row-pills .filter-pill {
+        padding: 6px 12px !important;
+        font-size: 11px !important;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* ── Vehicle & listing pages ── */
+      .vehicle-page-header {
+        padding: 44px 20px 36px !important;
+      }
+      .vehicle-cards-section {
+        padding: 28px 16px 56px !important;
+      }
+
+      /* ── Detail hero ── */
+      .detail-hero-section {
+        min-height: auto !important;
+      }
+      .detail-hero-content {
+        padding: 40px 20px 220px 20px !important;
+      }
+      .detail-hero-bike {
+        height: 55% !important;
+        max-width: 90% !important;
+        right: 50% !important;
+        transform: translateX(50%) !important;
+        opacity: 0.4 !important;
+      }
+
+      /* ── Specs bar: horizontal scroll ── */
+      .specs-bar-inner {
+        overflow-x: auto !important;
+        flex-wrap: nowrap !important;
+        -webkit-overflow-scrolling: touch;
+      }
+      .detail-spec {
+        min-width: 80px !important;
+        padding: 14px 12px !important;
+        flex-shrink: 0 !important;
+      }
+
+      /* ── Detail description ── */
+      .detail-desc-section {
+        padding: 40px 20px !important;
+      }
+      .detail-desc-inner {
+        gap: 32px !important;
+      }
+
+      /* ── About page ── */
+      .about-main-section {
+        padding: 40px 20px !important;
+      }
+      .about-stat-row {
+        flex-direction: column !important;
+        gap: 0 !important;
+      }
+      .about-stat-item {
+        border-right: none !important;
+        border-bottom: 1px solid #1e1e1e !important;
+        margin-right: 0 !important;
+        padding: 16px 0 !important;
+        min-width: 0 !important;
+      }
+      .about-stat-item:last-child {
+        border-bottom: none !important;
+      }
+
+      /* ── Contact page ── */
+      .contact-form-col,
+      .contact-info-col {
+        padding: 24px 20px !important;
+        min-width: 0 !important;
+      }
+
+      /* ── Utstyr pages ── */
+      .utstyr-cat-section,
+      .utstyr-kat-section {
+        padding: 40px 16px !important;
+      }
+
+      /* ── Generic page headers (all detail/listing pages) ── */
+      section[style*="padding:72px 28px"],
+      section[style*="padding: 72px 28px"] {
+        padding: 44px 20px 36px !important;
+      }
+      section[style*="padding:80px 24px"],
+      section[style*="padding: 80px 24px"] {
+        padding: 44px 16px !important;
+      }
+      section[style*="padding:80px 28px"],
+      section[style*="padding: 80px 28px"] {
+        padding: 44px 20px !important;
+      }
+      section[style*="padding:48px 28px 80px"] {
+        padding: 28px 16px 56px !important;
+      }
+    }
+
+    /* ── Form focus ── */
+    select:focus, input:focus { outline: 2px solid #ED1B24; outline-offset: 0; }
+
+    /* ── Divider line ── */
+    .red-rule { display: inline-block; width: 48px; height: 3px; background: #ED1B24; margin-bottom: 16px; }
+
+    /* ── Page transitions ── */
+    #main-page, #detail-page {
+      transition: opacity 0.25s ease;
+    }
+
+    /* ── Detail hero spec item ── */
+    .detail-spec {
+      text-align: center;
+      padding: 20px 24px;
+      background: #161616;
+      border: 1px solid #222;
+      flex: 1;
+      min-width: 100px;
+    }
+    .detail-spec .n {
+      color: #ED1B24;
+      font-family: 'Oswald', sans-serif;
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1;
+      display: block;
+    }
+    .detail-spec .u {
+      color: #888;
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* Feature list */
+    .feat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #1e1e1e;
+      color: #aaa;
+      font-family: 'Rubik', sans-serif;
+      font-size: 15px;
+    }
+    .feat-item::before {
+      content: '';
+      display: block;
+      width: 6px;
+      height: 6px;
+      background: #ED1B24;
+      flex-shrink: 0;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ░░ TOP BAR ░░ -->
+  <div style="background:#ED1B24; padding:7px 0;">
+    <div class="top-bar-inner" style="max-width:1200px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+      <span style="color:#fff;font-family:'Rubik',sans-serif;font-size:13px;">Ringvegen 13, 2816 Gjøvik</span>
+      <div style="display:flex;gap:20px;align-items:center;">
+        <a href="tel:61135000" style="color:#fff;font-family:'Rubik',sans-serif;font-size:13px;text-decoration:none;">61 13 50 00</a>
+        <a href="#" style="color:#fff;font-family:'Rubik',sans-serif;font-size:13px;text-decoration:none;">Man–Fre 08–17, Lør 09–14</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░ HEADER / NAV ░░ -->
+  <header style="background:#333333;position:sticky;top:0;z-index:200;box-shadow:0 2px 16px rgba(0,0,0,0.4);">
+    <div style="max-width:1200px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;align-items:center;height:64px;">
+
+      <!-- Logo -->
+      <a href="#home" style="display:flex;align-items:center;gap:12px;text-decoration:none;">
+        <img src="brand_assets/Logo.png" alt="GMS – Gjøvik Motor Service" style="height:46px;width:auto;display:block;">
+      </a>
+
+      <!-- Desktop nav -->
+      <nav class="desktop-nav" style="display:flex;gap:28px;align-items:center;">
+        <a href="#home" class="nav-link">Hjem</a>
+        <a href="#motorsykler" class="nav-link">Motorsykler</a>
+        <a href="#mopeder" class="nav-link">Mopeder</a>
+        <a href="#atv" class="nav-link">ATV</a>
+        <a href="#utstyr" class="nav-link">Utstyr</a>
+        <a href="#kontakt-service" class="nav-link">Service</a>
+        <a href="#om-oss" class="nav-link">Om oss</a>
+        <a href="#kontakt" class="btn-red" style="padding:8px 20px;font-size:13px;">Kontakt</a>
+      </nav>
+
+      <!-- Hamburger -->
+      <button class="ham" onclick="document.getElementById('mobile-menu').classList.toggle('open')"
+              aria-label="Åpne meny" aria-expanded="false"
+              style="background:none;border:none;cursor:pointer;padding:6px;display:block;">
+        <span class="hb"></span>
+        <span class="hb"></span>
+        <span class="hb"></span>
+      </button>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" style="background:#2a2a2a;border-top:1px solid #444;">
+      <nav style="display:flex;flex-direction:column;padding:12px 20px 16px;">
+        <a href="#home" class="nav-link" style="padding:11px 0;border-bottom:1px solid #3a3a3a;border-left:none;">Hjem</a>
+        <a href="#motorsykler" class="nav-link" style="padding:11px 0;border-bottom:1px solid #3a3a3a;border-left:none;">Motorsykler</a>
+        <a href="#mopeder" class="nav-link" style="padding:11px 0;border-bottom:1px solid #3a3a3a;border-left:none;">Mopeder</a>
+        <a href="#atv" class="nav-link" style="padding:11px 0;border-bottom:1px solid #3a3a3a;border-left:none;">ATV</a>
+        <a href="#utstyr" class="nav-link" style="padding:11px 0;border-bottom:1px solid #3a3a3a;border-left:none;">Utstyr</a>
+        <a href="#kontakt-service" class="nav-link" style="padding:11px 0;border-bottom:1px solid #3a3a3a;border-left:none;">Service</a>
+        <a href="#om-oss" class="nav-link" style="padding:11px 0;border-bottom:1px solid #3a3a3a;border-left:none;">Om oss</a>
+        <a href="#kontakt" class="btn-red" style="margin-top:12px;text-align:center;">Kontakt oss</a>
+      </nav>
+    </div>
+  </header>
+
+
+  <!-- ░░░░░░░░░░░░░░░ MAIN PAGE ░░░░░░░░░░░░░░░ -->
+  <div id="main-page">
+
+    <!-- ░░ HERO BANNER ░░ -->
+    <section style="position:relative;background:#0e0e0e;overflow:hidden;min-height:560px;display:flex;align-items:center;"
+             class="clip-wedge-down hero-section">
+      <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.04;pointer-events:none;" xmlns="http://www.w3.org/2000/svg">
+        <filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+        <rect width="100%" height="100%" filter="url(#noise)"/>
+      </svg>
+      <div style="position:absolute;top:0;right:32%;width:3px;height:100%;background:linear-gradient(to bottom,transparent,#ED1B24 30%,transparent);opacity:0.6;transform:skewX(-8deg);"></div>
+      <div style="position:absolute;top:0;right:30%;width:1px;height:100%;background:linear-gradient(to bottom,transparent,rgba(237,27,36,0.3) 30%,transparent);transform:skewX(-8deg);"></div>
+      <img src="brand_assets/Motorsykler/DRZ4-removebg-preview.png" alt="" class="hero-bike-img"
+           style="position:absolute;right:-2%;bottom:-2%;height:92%;width:auto;object-fit:contain;opacity:0.55;pointer-events:none;max-width:65%;filter:drop-shadow(-20px 0 40px rgba(237,27,36,0.25));">
+      <div style="position:absolute;inset:0;background:linear-gradient(100deg,rgba(0,0,0,0.95) 0%,rgba(0,0,0,0.7) 45%,rgba(0,0,0,0.05) 100%);"></div>
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 5% 80%,rgba(237,27,36,0.2) 0%,transparent 55%);"></div>
+      <span class="ghost-text" style="position:absolute;bottom:-20px;left:-10px;font-size:clamp(100px,22vw,220px);">GMS</span>
+      <div class="hero-main-content" style="position:relative;z-index:2;max-width:1200px;width:100%;margin:0 auto;padding:96px 28px 120px;">
+        <span class="section-tag" style="margin-bottom:20px;">Ny i 2025</span>
+        <h1 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(52px,10vw,96px);font-weight:700;line-height:0.9;text-transform:uppercase;margin:0 0 22px;letter-spacing:-0.02em;">
+          Suzuki<br><em style="color:#ED1B24;font-style:italic;">DRZ4S</em>
+        </h1>
+        <div style="width:56px;height:3px;background:#ED1B24;margin:0 0 22px;"></div>
+        <p style="color:#aaa;font-family:'Rubik',sans-serif;font-size:16px;line-height:1.75;max-width:380px;margin:0 0 36px;font-weight:300;">
+          Den ultimate dual-sport motorsykkelen. Klar for både asfalt og terreng — en ekte allrounder for norske forhold.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+          <a href="#drz4s" class="btn-red" style="font-size:15px;padding:14px 36px;">Se modellen</a>
+          <a href="#kontakt" class="btn-outline" style="font-size:14px;">Kontakt oss</a>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ░░ PROMO — GSX-8R ░░ -->
+    <section style="background:#161616;overflow:hidden;position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ED1B24 0%,transparent 60%);"></div>
+      <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;">
+        <div class="promo-text-col" style="flex:1;min-width:280px;padding:64px 40px;display:flex;flex-direction:column;justify-content:center;">
+          <span class="section-tag" style="margin-bottom:20px;">Ny modell 2025</span>
+          <h2 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(32px,5vw,52px);font-weight:700;text-transform:uppercase;line-height:0.95;margin:0 0 6px;">Suzuki</h2>
+          <h2 style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:clamp(40px,6vw,64px);font-weight:700;text-transform:uppercase;line-height:0.9;margin:0 0 22px;font-style:italic;">GSX-8R</h2>
+          <p style="color:#666;font-family:'Rubik',sans-serif;font-size:15px;line-height:1.75;margin:0 0 32px;font-weight:300;max-width:400px;">
+            Sport touring for moderne tider. 776cc parallell-twin, 83 hk — spennende kjøreegenskaper uten å gå på kompromiss med komfort.
+          </p>
+          <div style="display:flex;gap:28px;flex-wrap:wrap;margin-bottom:32px;padding:20px 0;border-top:1px solid #252525;border-bottom:1px solid #252525;">
+            <div class="stat-block"><span class="num">83</span><span class="unit">hk</span></div>
+            <div class="stat-block"><span class="num">776</span><span class="unit">cc</span></div>
+            <div class="stat-block"><span class="num">193</span><span class="unit">kg</span></div>
+          </div>
+          <div>
+            <a href="#gsx8r" class="btn-red">Se GSX-8R</a>
+          </div>
+        </div>
+        <div class="promo-img-col" style="flex:1;min-width:280px;background:#0f0f0f;display:flex;align-items:center;justify-content:center;padding:48px 32px;min-height:380px;position:relative;overflow:hidden;">
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 55% 50%,rgba(237,27,36,0.15) 0%,transparent 60%);"></div>
+          <div style="position:absolute;top:0;left:0;bottom:0;width:3px;background:linear-gradient(to bottom,transparent,#ED1B24 40%,transparent);transform:skewY(-10deg);"></div>
+          <img src="brand_assets/Motorsykler/8R-removebg-preview.png" alt="Suzuki GSX-8R"
+               style="max-width:100%;max-height:320px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 16px 40px rgba(0,0,0,0.7));">
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ░░ 40 ÅR FEATURE ░░ -->
+    <section style="background:#0a0a0a;padding:80px 24px;position:relative;overflow:hidden;" class="clip-wedge-down forty-year-section">
+      <span class="ghost-text" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:clamp(160px,35vw,360px);color:rgba(237,27,36,0.04);">40</span>
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(237,27,36,0.12) 0%,transparent 55%);"></div>
+      <div style="position:relative;z-index:1;max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:48px;">
+        <div style="flex:1;min-width:280px;">
+          <span class="section-tag" style="margin-bottom:18px;">Siden 1985</span>
+          <h2 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(32px,6vw,60px);font-weight:700;text-transform:uppercase;margin:0 0 20px;line-height:0.95;">
+            40 år med<br><em style="color:#ED1B24;font-style:italic;">lidenskap</em><br>for to hjul
+          </h2>
+          <p style="color:#555;font-family:'Rubik',sans-serif;font-size:15px;line-height:1.8;margin:0 0 32px;font-weight:300;">
+            GMS er Gjøviks lokale Suzuki-forhandler — et familiedrevet verksted og butikk som har servert ryttere på Innlandet i fire tiår.
+          </p>
+          <a href="#om-oss" class="btn-red" style="font-size:14px;padding:13px 32px;">Les mer om oss</a>
+        </div>
+        <div style="flex:0 0 auto;display:flex;align-items:center;justify-content:center;">
+          <img src="brand_assets/Logo2.png" alt="GMS 40 år jubileum" class="forty-year-logo"
+               style="width:680px;max-width:100%;filter:drop-shadow(0 0 30px rgba(237,27,36,0.9)) drop-shadow(0 0 80px rgba(237,27,36,0.5)) drop-shadow(0 0 140px rgba(237,27,36,0.25));">
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ░░ MODELS GRID ░░ -->
+    <section style="background:#111;padding:80px 24px;position:relative;overflow:hidden;" class="models-section">
+      <span class="ghost-text" style="top:50%;right:-40px;transform:translateY(-50%) rotate(90deg);transform-origin:right center;font-size:clamp(60px,12vw,130px);">SUZUKI</span>
+      <div style="max-width:1200px;margin:0 auto;position:relative;z-index:1;">
+        <div style="margin-bottom:52px;">
+          <span class="section-tag" style="margin-bottom:18px;">Modeller 2025</span>
+          <h2 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(28px,5vw,48px);font-weight:700;text-transform:uppercase;margin:0 0 12px;line-height:1.0;">
+            Suzuki<br><span style="color:#ED1B24;">modeller</span>
+          </h2>
+          <p style="color:#555;font-family:'Rubik',sans-serif;font-size:15px;max-width:420px;line-height:1.65;margin:0;">Utforsk vårt brede utvalg — fra sporty naked til robuste adventure-sykler.</p>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;">
+
+          <!-- Card 1 – DRZ4S -->
+          <div class="product-card">
+            <div class="bike-img-wrap" style="height:210px;padding:28px 20px;display:flex;align-items:center;justify-content:center;">
+              <img src="brand_assets/Motorsykler/DRZ4-removebg-preview.png" alt="Suzuki DRZ4S"
+                   style="max-height:155px;max-width:100%;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.6));">
+            </div>
+            <div style="padding:18px 20px 24px;border-top:1px solid #252525;">
+              <span style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;font-weight:600;">Dual Sport</span>
+              <h3 style="color:#fff;font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;margin:6px 0 10px;line-height:1.1;">Suzuki DRZ4S</h3>
+              <p style="color:#555;font-family:'Rubik',sans-serif;font-size:14px;line-height:1.6;margin:0 0 20px;font-weight:300;">449cc luftkjølt motor. Allsidig dual-sport for vei og terreng.</p>
+              <a href="#drz4s" class="btn-red" style="padding:10px 22px;font-size:13px;">Se modell</a>
+            </div>
+          </div>
+
+          <!-- Card 2 – GSX-8R -->
+          <div class="product-card">
+            <div class="bike-img-wrap" style="height:210px;padding:28px 20px;display:flex;align-items:center;justify-content:center;">
+              <img src="brand_assets/Motorsykler/8R-removebg-preview.png" alt="Suzuki GSX-8R"
+                   style="max-height:155px;max-width:100%;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.6));">
+            </div>
+            <div style="padding:18px 20px 24px;border-top:1px solid #252525;">
+              <span style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;font-weight:600;">Sport Touring</span>
+              <h3 style="color:#fff;font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;margin:6px 0 10px;line-height:1.1;">Suzuki GSX-8R</h3>
+              <p style="color:#555;font-family:'Rubik',sans-serif;font-size:14px;line-height:1.6;margin:0 0 20px;font-weight:300;">776cc parallell-twin, 83 hk. Kraftig og komfortabel sport tourer.</p>
+              <a href="#gsx8r" class="btn-red" style="padding:10px 22px;font-size:13px;">Se modell</a>
+            </div>
+          </div>
+
+          <!-- Card 3 – V-Strom -->
+          <div class="product-card">
+            <div class="bike-img-wrap" style="height:210px;padding:28px 20px;display:flex;align-items:center;justify-content:center;">
+              <img src="brand_assets/Motorsykler/V-STROM%20DL650XA.png" alt="Suzuki V-Strom"
+                   style="max-height:155px;max-width:100%;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.6));">
+            </div>
+            <div style="padding:18px 20px 24px;border-top:1px solid #252525;">
+              <span style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;font-weight:600;">Adventure</span>
+              <h3 style="color:#fff;font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;margin:6px 0 10px;line-height:1.1;">Suzuki V-Strom</h3>
+              <p style="color:#555;font-family:'Rubik',sans-serif;font-size:14px;line-height:1.6;margin:0 0 20px;font-weight:300;">Robust adventure-sykkel. Klar for lange turer og krevende terreng.</p>
+              <a href="#vstrom" class="btn-red" style="padding:10px 22px;font-size:13px;">Se modell</a>
+            </div>
+          </div>
+
+          <!-- Card 4 – GSX-8TT -->
+          <div class="product-card">
+            <div class="bike-img-wrap" style="height:210px;padding:28px 20px;display:flex;align-items:center;justify-content:center;">
+              <img src="brand_assets/Motorsykler/8TT-removebg-preview.png" alt="Suzuki GSX-8TT"
+                   style="max-height:155px;max-width:100%;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.6));">
+            </div>
+            <div style="padding:18px 20px 24px;border-top:1px solid #252525;">
+              <span style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;font-weight:600;">Classic</span>
+              <h3 style="color:#fff;font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;margin:6px 0 10px;line-height:1.1;">Suzuki GSX-8TT</h3>
+              <p style="color:#555;font-family:'Rubik',sans-serif;font-size:14px;line-height:1.6;margin:0 0 20px;font-weight:300;">Retro-inspirert classic med moderne 776cc parallell-twin motor.</p>
+              <a href="#gsx8s" class="btn-red" style="padding:10px 22px;font-size:13px;">Se modell</a>
+            </div>
+          </div>
+
+        </div>
+
+        <div style="margin-top:48px;padding-top:32px;border-top:1px solid #1e1e1e;">
+          <a href="#" style="color:#555;font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;gap:10px;transition:color 0.2s;"
+             onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#555'">
+            <a href="#motorsykler" style="color:inherit;text-decoration:none;">Se alle Suzuki modeller
+            <span style="display:inline-block;width:32px;height:1px;background:currentColor;"></span>
+            →
+          </a></a>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ░░ PROMO — V-STROM full-width ░░ -->
+    <section style="background:#0d0d0d;overflow:hidden;display:flex;flex-wrap:wrap;position:relative;">
+      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(237,27,36,0.4),transparent);"></div>
+      <div class="vstrom-img-col" style="flex:1;min-width:280px;position:relative;min-height:360px;background:#080808;overflow:hidden;display:flex;align-items:center;justify-content:center;">
+        <img src="brand_assets/Motorsykler/V-STROM%20DL650XA.png" alt="Suzuki V-Strom adventure"
+             style="width:90%;max-width:420px;object-fit:contain;filter:drop-shadow(0 12px 40px rgba(0,0,0,0.7));position:relative;z-index:1;">
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(237,27,36,0.08) 0%,transparent 65%);"></div>
+        <div style="position:absolute;right:0;top:0;bottom:0;width:80px;background:linear-gradient(to left,#0d0d0d,transparent);"></div>
+      </div>
+      <div class="vstrom-text-col" style="flex:1;min-width:280px;padding:64px 48px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;">
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 100% 0%,rgba(237,27,36,0.07) 0%,transparent 55%);"></div>
+        <div style="position:relative;z-index:1;">
+          <span class="section-tag" style="margin-bottom:18px;">Adventure sykler</span>
+          <h2 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(30px,5vw,48px);font-weight:700;text-transform:uppercase;line-height:0.95;margin:0 0 20px;">
+            Suzuki V-Strom<br><em style="color:#ED1B24;font-style:italic;">serien</em>
+          </h2>
+          <p style="color:#555;font-family:'Rubik',sans-serif;font-size:15px;line-height:1.8;margin:0 0 32px;max-width:360px;font-weight:300;">
+            Fra V-Strom 650 til V-Strom 1050XT — adventure-serien til Suzuki er bygget for eventyr, enten det er en søndagstur eller en lang reise gjennom Europa.
+          </p>
+          <a href="#vstrom" class="btn-red">Utforsk V-Strom</a>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ░░ USED BIKES SEARCH ░░ -->
+    <section style="background:#0e0e0e;padding:80px 24px;position:relative;overflow:hidden;" class="clip-wedge-up">
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(237,27,36,0.08) 0%,transparent 55%);"></div>
+      <div style="max-width:1200px;margin:0 auto;position:relative;z-index:1;">
+        <div style="max-width:680px;margin:0 auto;">
+          <div style="text-align:center;margin-bottom:44px;">
+            <span class="section-tag" style="margin-bottom:16px;">Brukte kjøretøy</span>
+            <h2 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(26px,5vw,44px);font-weight:700;text-transform:uppercase;margin:0 0 14px;line-height:1.0;">
+              På utkikk etter en<br><em style="color:#ED1B24;font-style:italic;">brukt motorsykkel?</em>
+            </h2>
+            <p style="color:#555;font-family:'Rubik',sans-serif;font-size:15px;line-height:1.65;margin:0 auto;max-width:380px;font-weight:300;">Søk blant vårt utvalg av kontrollerte brukte kjøretøy.</p>
+          </div>
+          <div style="background:#161616;padding:32px 28px;border:1px solid #1e1e1e;box-shadow:0 8px 40px rgba(0,0,0,0.5);">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px;">
+              <select style="padding:12px 14px;border:1px solid #252525;font-family:'Rubik',sans-serif;font-size:14px;color:#888;background:#111;cursor:pointer;">
+                <option value="">Type kjøretøy</option>
+                <option>Motorsykkel</option><option>Moped</option><option>ATV</option><option>Snøscooter</option>
+              </select>
+              <select style="padding:12px 14px;border:1px solid #252525;font-family:'Rubik',sans-serif;font-size:14px;color:#888;background:#111;cursor:pointer;">
+                <option value="">Merke</option>
+                <option>Suzuki</option><option>KTM</option><option>Triumph</option><option>Honda</option><option>Yamaha</option>
+              </select>
+              <select style="padding:12px 14px;border:1px solid #252525;font-family:'Rubik',sans-serif;font-size:14px;color:#888;background:#111;cursor:pointer;">
+                <option value="">Maks pris</option>
+                <option>Under 50 000 kr</option><option>50 000 – 80 000 kr</option><option>80 000 – 120 000 kr</option><option>Over 120 000 kr</option>
+              </select>
+            </div>
+            <button class="btn-red" style="width:100%;text-align:center;padding:14px;font-size:15px;cursor:pointer;">
+              Søk brukte kjøretøy
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ░░ CATEGORIES ░░ -->
+    <section style="background:#111;padding:80px 24px;position:relative;overflow:hidden;">
+      <div style="max-width:1200px;margin:0 auto;">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:40px;">
+          <div>
+            <span class="section-tag" style="margin-bottom:14px;">Finn din stil</span>
+            <h2 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(26px,5vw,44px);font-weight:700;text-transform:uppercase;margin:0;line-height:1.0;">Kategorier</h2>
+          </div>
+          <a href="#" style="color:#555;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;transition:color 0.2s;"
+             onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#555'">Se alle →</a>
+        </div>
+        <div class="categories-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:700px;margin:0 auto;">
+          <a href="#motorsykler" class="cat-box" style="aspect-ratio:4/3;">
+            <img src="brand_assets/Motorsykler/DRZ4-removebg-preview.png" alt="Motorsykler">
+            <div class="cat-label"><span>Motorsykler</span><span class="cat-arrow">→</span></div>
+          </a>
+          <a href="#motorsykler-adventure" class="cat-box" style="aspect-ratio:4/3;">
+            <img src="brand_assets/Motorsykler/V-STROM%20DL650XA.png" alt="Adventure">
+            <div class="cat-label"><span>Adventure</span><span class="cat-arrow">→</span></div>
+          </a>
+          <a href="#utstyr-hjelmer" class="cat-box" style="aspect-ratio:4/3;">
+            <img src="brand_assets/Utstyr/hjelmer/MC%20Helmet%20HJChvit.png" alt="Hjelmer">
+            <div class="cat-label"><span>Hjelmer</span><span class="cat-arrow">→</span></div>
+          </a>
+          <a href="#utstyr-hansker" class="cat-box" style="aspect-ratio:4/3;">
+            <img src="brand_assets/Utstyr/mc%20hansker/MC%20Alpine%20gloves.png" alt="MC Hansker">
+            <div class="cat-label"><span>MC Hansker</span><span class="cat-arrow">→</span></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ░░ SAFETY SECTION ░░ -->
+    <section style="background:#0e0e0e;overflow:hidden;display:flex;flex-wrap:wrap;position:relative;">
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(237,27,36,0.06) 0%,transparent 50%);"></div>
+      <div style="flex:1;min-width:280px;padding:72px 48px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1;">
+        <span class="section-tag" style="margin-bottom:18px;">Sikkerhet og utstyr</span>
+        <h2 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(30px,5vw,50px);font-weight:700;text-transform:uppercase;line-height:0.95;margin:0 0 20px;">
+          Tenk<br><em style="color:#ED1B24;font-style:italic;">sikkerhet!</em>
+        </h2>
+        <p style="color:#555;font-family:'Rubik',sans-serif;font-size:15px;line-height:1.8;margin:0 0 28px;max-width:380px;font-weight:300;">
+          Vi fører et bredt utvalg av godkjente hjelmer, jakker, hansker og støvler fra de beste merkene. Riktig utstyr kan redde livet ditt.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:32px;">
+          <span style="background:#161616;border:1px solid #252525;color:#888;font-family:'Rubik',sans-serif;font-size:12px;padding:6px 14px;letter-spacing:0.05em;">HJC Hjelmer</span>
+          <span style="background:#161616;border:1px solid #252525;color:#888;font-family:'Rubik',sans-serif;font-size:12px;padding:6px 14px;letter-spacing:0.05em;">Alpinestars</span>
+          <span style="background:#161616;border:1px solid #252525;color:#888;font-family:'Rubik',sans-serif;font-size:12px;padding:6px 14px;letter-spacing:0.05em;">Dainese</span>
+          <span style="background:#161616;border:1px solid #252525;color:#888;font-family:'Rubik',sans-serif;font-size:12px;padding:6px 14px;letter-spacing:0.05em;">Rev'it</span>
+        </div>
+        <a href="#utstyr" class="btn-red" style="font-size:14px;padding:13px 32px;align-self:flex-start;">Se utstyr</a>
+      </div>
+      <div style="flex:1;min-width:280px;display:grid;grid-template-columns:1fr 1fr;min-height:340px;">
+        <div style="overflow:hidden;display:flex;align-items:center;justify-content:center;background:#080808;padding:28px;border-left:1px solid #151515;">
+          <img src="brand_assets/Utstyr/hjelmer/MC%20Helmet%20HJChvit.png" alt="HJC hjelm"
+               style="max-height:200px;width:100%;object-fit:contain;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.7));transition:transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94);"
+               onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
+        </div>
+        <div style="overflow:hidden;display:flex;align-items:center;justify-content:center;background:#060606;padding:28px;border-left:1px solid #151515;">
+          <img src="brand_assets/Utstyr/mc%20hansker/MC%20Alpine%20gloves.png" alt="Alpinestars hansker"
+               style="max-height:200px;width:100%;object-fit:contain;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.7));transition:transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94);"
+               onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ░░ SUZUKI BRAND BAR ░░ -->
+    <section style="background:#ED1B24;padding:28px 24px;">
+      <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px;">
+        <span style="color:#fff;font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;opacity:0.9;">Autorisert forhandler:</span>
+        <img src="brand_assets/Suzuki-Logo-PNG-Transparent.png" alt="Suzuki" style="height:44px;width:auto;">
+      </div>
+    </section>
+
+
+    <!-- ░░ FOOTER ░░ -->
+    <footer style="background:#1e1e1e;padding:64px 24px 32px;">
+      <div style="max-width:1200px;margin:0 auto;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:48px;margin-bottom:56px;">
+          <div>
+            <img src="brand_assets/Logo.png" alt="GMS" style="height:56px;width:auto;display:block;margin-bottom:18px;">
+            <p style="font-family:'Rubik',sans-serif;font-size:14px;line-height:1.75;color:#888;margin:0 0 20px;">
+              Gjøvik Motor Service AS<br>Din lokale Suzuki-forhandler siden 1985.
+            </p>
+            <div style="display:flex;gap:10px;">
+              <a href="#" aria-label="Facebook"
+                 style="width:36px;height:36px;background:#333;display:flex;align-items:center;justify-content:center;color:#aaa;text-decoration:none;font-size:15px;transition:background 0.15s;"
+                 onmouseover="this.style.background='#ED1B24';this.style.color='#fff'"
+                 onmouseout="this.style.background='#333';this.style.color='#aaa'">f</a>
+              <a href="#" aria-label="Instagram"
+                 style="width:36px;height:36px;background:#333;display:flex;align-items:center;justify-content:center;color:#aaa;text-decoration:none;font-size:13px;font-family:'Oswald',sans-serif;transition:background 0.15s;"
+                 onmouseover="this.style.background='#ED1B24';this.style.color='#fff'"
+                 onmouseout="this.style.background='#333';this.style.color='#aaa'">ig</a>
+            </div>
+          </div>
+          <div>
+            <h4 style="color:#fff;font-family:'Oswald',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 18px;font-weight:600;">Kjøretøy</h4>
+            <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;">
+              <li><a href="#motorsykler" class="foot-link">Motorsykler</a></li>
+              <li><a href="#mopeder" class="foot-link">Mopeder</a></li>
+              <li><a href="#atv" class="foot-link">ATV / SMV</a></li>
+              <li><a href="#kontakt" class="foot-link">Brukte kjøretøy</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 style="color:#fff;font-family:'Oswald',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 18px;font-weight:600;">Tjenester</h4>
+            <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;">
+              <li><a href="#kontakt-service" class="foot-link">Service & verksted</a></li>
+              <li><a href="#kontakt" class="foot-link">Reservedeler</a></li>
+              <li><a href="#utstyr" class="foot-link">MC-utstyr & klær</a></li>
+              <li><a href="#kontakt" class="foot-link">Finansiering</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 style="color:#fff;font-family:'Oswald',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 18px;font-weight:600;">Kontakt</h4>
+            <p style="font-family:'Rubik',sans-serif;font-size:14px;line-height:1.95;color:#888;margin:0;">
+              Ringvegen 13, 2816 Gjøvik<br>
+              <a href="tel:61135000" class="foot-link">61 13 50 00</a><br>
+              <a href="mailto:post@gms.no" class="foot-link">post@gms.no</a>
+            </p>
+            <p style="font-family:'Rubik',sans-serif;font-size:13px;color:#666;margin:14px 0 0;line-height:1.8;">
+              <strong style="color:#aaa;">Åpningstider:</strong><br>
+              Man–Fre: 08:00–17:00<br>
+              Lørdag: 09:00–14:00<br>
+              Søndag: Stengt
+            </p>
+          </div>
+        </div>
+        <div style="border-top:1px solid #2e2e2e;padding-top:24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <p style="font-family:'Rubik',sans-serif;font-size:13px;color:#555;margin:0;">
+            © 2025 Gjøvik Motor Service AS. Alle rettigheter forbeholdt.
+          </p>
+          <div style="display:flex;gap:20px;">
+            <a href="#" class="foot-link" style="font-size:13px;">Personvern</a>
+            <a href="#" class="foot-link" style="font-size:13px;">Cookies</a>
+            <a href="#" class="foot-link" style="font-size:13px;">Vilkår</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div><!-- /#main-page -->
+
+
+  <!-- ░░░░░░░░░░░░░░░ DETAIL PAGE ░░░░░░░░░░░░░░░ -->
+  <div id="detail-page" style="display:none;"></div>
+
+
+  <script>
+    // ── Model data ──────────────────────────────────────────────
+    const MODELS = {
+      drz4s: {
+        id: 'drz4s',
+        type: 'motorsykkel',
+        category: 'Dual Sport',
+        merke: 'Suzuki',
+        segment: 'Enduro',
+        klasse: ['A2'],
+        name: 'Suzuki DRZ4S',
+        nameDisplay: ['Suzuki', 'DRZ4S'],
+        img: 'brand_assets/Motorsykler/DRZ4-removebg-preview.png',
+        tagline: 'Fra asfalt til terreng – ingen kompromisser.',
+        shortDesc: '449cc luftkjølt motor. Allsidig dual-sport for vei og terreng.',
+        description: 'DRZ4S er en ekte allrounder bygget for norske forhold. Den luftkjølte 449cc enfylinder motoren er pålitelig og lett å vedlikeholde, mens den robuste konstruksjonen tåler alt fra daglig pendling til helgeeventyr på grusvei. Enkel å manøvrere, full av karakter og klar for det meste naturen kaster på deg.',
+        specs: [
+          { num: '449', unit: 'cc' },
+          { num: '31', unit: 'hk' },
+          { num: '138', unit: 'kg' },
+          { num: '10,5', unit: 'L tank' },
+        ],
+        features: [
+          'Luftkjølt 449cc enfylinder motor',
+          'Dual-sport konstruksjon for vei og terreng',
+          'Lav vekt for enkel manøvrering',
+          'Enkel og pålitelig mekanikk',
+          'Høy bakkeklaring',
+          'Bred dekksbredde for terrengkjøring',
+        ],
+      },
+      gsx8r: {
+        id: 'gsx8r',
+        type: 'motorsykkel',
+        category: 'Sport Touring',
+        merke: 'Suzuki',
+        segment: 'Sport',
+        klasse: ['A2', 'A'],
+        name: 'Suzuki GSX-8R',
+        nameDisplay: ['Suzuki', 'GSX-8R'],
+        img: 'brand_assets/Motorsykler/8R-removebg-preview.png',
+        tagline: 'Sport touring for moderne tider.',
+        shortDesc: '776cc parallell-twin, 83 hk. Kraftig og komfortabel sport tourer.',
+        description: 'GSX-8R kombinerer en kraftig 776cc parallell-twin motor med moderne elektronikk og aerodynamisk fairing-design. Med 83 hk, IMU-basert ABS og traction control gir den en spennende kjøreopplevelse – enten det er svingete landeveier eller lange motorveiturer.',
+        specs: [
+          { num: '776', unit: 'cc' },
+          { num: '83', unit: 'hk' },
+          { num: '193', unit: 'kg' },
+          { num: '14,5', unit: 'L tank' },
+        ],
+        features: [
+          '776cc parallell-twin motor',
+          '83 hk og høyt dreiemoment',
+          'IMU-basert ABS og traction control',
+          'Aerodynamisk sport fairing',
+          'TFT-display med Bluetooth',
+          'Justerbare fjæringsenheter',
+        ],
+      },
+      vstrom: {
+        id: 'vstrom',
+        type: 'motorsykkel',
+        category: 'Adventure',
+        merke: 'Suzuki',
+        segment: 'Adventure',
+        klasse: ['A2', 'A'],
+        name: 'Suzuki V-Strom DL650XA',
+        nameDisplay: ['Suzuki', 'V-Strom'],
+        img: 'brand_assets/Motorsykler/V-STROM%20DL650XA.png',
+        tagline: 'Bygget for eventyr – uten grenser.',
+        shortDesc: 'Robust adventure-sykkel. Klar for lange turer og krevende terreng.',
+        description: 'V-Strom DL650XA er Suzukis prisbelønte adventure-sykkel, klar for lange turer og krevende veier. Med 71 hk, justerbar fjæring, ABS og traction control er den din pålitelige reisepartner – fra søndagstur i Valdres til en tur tvers gjennom Europa.',
+        specs: [
+          { num: '645', unit: 'cc' },
+          { num: '71', unit: 'hk' },
+          { num: '214', unit: 'kg' },
+          { num: '20', unit: 'L tank' },
+        ],
+        features: [
+          '645cc V-twin motor',
+          'ABS og traction control',
+          'Justerbar vindskjerm',
+          'Ergonomisk adventure-sittestilling',
+          'Stort 20L drivstofftank',
+          'Adventure-pakke inkludert',
+        ],
+      },
+      gsx8s: {
+        id: 'gsx8s',
+        type: 'motorsykkel',
+        category: 'Classic',
+        merke: 'Suzuki',
+        segment: 'Classic',
+        klasse: ['A'],
+        name: 'Suzuki GSX-8TT',
+        nameDisplay: ['Suzuki', 'GSX-8TT'],
+        img: 'brand_assets/Motorsykler/8TT-removebg-preview.png',
+        tagline: 'Klassisk sjel – moderne kraft.',
+        shortDesc: 'Retro-inspirert classic med moderne 776cc parallell-twin motor.',
+        description: 'GSX-8TT kombinerer klassisk café racer-estetikk med moderne teknologi. Den 776cc parallell-twin motoren leverer 83 hk i en tidløs innpakning – rund frontlykt, retroinspirert design og komfortabel kjøreposisjon. For den som vil ha karakter og stil på veien.',
+        specs: [
+          { num: '776', unit: 'cc' },
+          { num: '83', unit: 'hk' },
+          { num: '203', unit: 'kg' },
+          { num: '12', unit: 'L tank' },
+        ],
+        features: [
+          '776cc parallell-twin motor',
+          '83 hk med klassisk karakter',
+          'Retro café racer-design',
+          'IMU-basert ABS',
+          'Traction control',
+          'Rund frontlykt og retroinstrumenter',
+        ],
+      },
+      eli: {
+        id: 'eli',
+        type: 'moped',
+        category: 'Mopedbil',
+        merke: 'Eli',
+        segment: 'Mopedscooter',
+        klasse: ['AM 147'],
+        name: 'Eli',
+        nameDisplay: ['Eli', 'Mopedscooter'],
+        img: 'brand_assets/Mopeder/ELI.png',
+        tagline: 'Kompakt og praktisk – for deg uten førerkort.',
+        shortDesc: 'Liten og lettkjørt mopedscooter. Perfekt for by og kortere turer.',
+        description: 'Eli er en stilren og lettkjørt mopedscooter i AM 147-klassen, som betyr at den kan kjøres uten vanlig bil- eller MC-førerkortkravet. Perfekt for unge sjåfører, studenter og alle som ønsker en enkel og praktisk løsning for hverdagen. Kompakt størrelse gjør den lett å parkere og manøvrere i bytrafikk.',
+        specs: [
+          { num: '50', unit: 'cc' },
+          { num: '4', unit: 'hk' },
+          { num: '2', unit: 'seter' },
+          { num: '45', unit: 'km/t' },
+        ],
+        features: [
+          'AM 147-klasse – mopedscooter',
+          'Kompakt og lettkjørt',
+          'Plass til to passasjerer',
+          'Karosseri som beskytter mot vær og vind',
+          'Enkel å parkere i by',
+          'Lavt drivstofforbruk',
+        ],
+      },
+      gts300: {
+        id: 'gts300',
+        type: 'moped',
+        category: 'Moped / Scooter',
+        merke: 'Vespa',
+        segment: 'Scooter',
+        klasse: ['AM'],
+        name: 'Vespa 50',
+        nameDisplay: ['Vespa', '50'],
+        img: 'brand_assets/Mopeder/GTS-300.png',
+        tagline: 'Italiensk ikonet – nå i 50cc.',
+        shortDesc: 'Klassisk Vespa-design i 50cc. Tidløs stil for hverdagen.',
+        description: 'Vespa GTS er et av de mest gjenkjennelige ikonene i scooterverden. Med sin klassiske italienske design, solide stålkarosseri og komfortable sittestilling er den perfekt for bybruk og kortere turer. GTS 300-linjen i 50cc-utgave gir deg Vespa-opplevelsen med AM-sertifikat.',
+        specs: [
+          { num: '50', unit: 'cc' },
+          { num: '4', unit: 'hk' },
+          { num: '130', unit: 'kg' },
+          { num: '45', unit: 'km/t' },
+        ],
+        features: [
+          'Klassisk Vespa-design i stål',
+          'Luftkjølt 50cc motor',
+          'Komfortabel sittestilling',
+          'Stor oppbevaringsplass under sete',
+          'Allværsbruk egnet',
+          'AM-klasse – mopedkort',
+        ],
+      },
+    };
+
+    // ── Render detail page ───────────────────────────────────────
+    function renderDetail(modelId) {
+      const m = MODELS[modelId];
+      if (!m) return null;
+
+      const others = Object.values(MODELS).filter(x => x.id !== modelId && x.type === m.type);
+
+      const specsHtml = m.specs.map(s => `
+        <div class="detail-spec">
+          <span class="n">${s.num}</span>
+          <span class="u">${s.unit}</span>
+        </div>
+      `).join('');
+
+      const featuresHtml = m.features.map(f => `
+        <div class="feat-item">${f}</div>
+      `).join('');
+
+      const othersHtml = others.map(o => `
+        <div class="product-card">
+          <div class="bike-img-wrap" style="height:210px;padding:28px 20px;display:flex;align-items:center;justify-content:center;">
+            <img src="${o.img}" alt="${o.name}"
+                 style="max-height:155px;max-width:100%;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.6));">
+          </div>
+          <div style="padding:18px 20px 24px;border-top:1px solid #252525;">
+            <span style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;font-weight:600;">${o.category}</span>
+            <h3 style="color:#fff;font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;margin:6px 0 10px;line-height:1.1;">${o.name}</h3>
+            <p style="color:#555;font-family:'Rubik',sans-serif;font-size:14px;line-height:1.6;margin:0 0 20px;font-weight:300;">${o.description.substring(0,80)}...</p>
+            <a href="#${o.id}" class="btn-red" style="padding:10px 22px;font-size:13px;">Se modell</a>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <!-- Detail hero -->
+        <section class="detail-hero-section" style="position:relative;background:#0a0a0a;overflow:hidden;min-height:580px;display:flex;align-items:center;">
+          <!-- Noise texture -->
+          <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.04;pointer-events:none;" xmlns="http://www.w3.org/2000/svg">
+            <filter id="dn"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+            <rect width="100%" height="100%" filter="url(#dn)"/>
+          </svg>
+          <!-- Red accent line -->
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ED1B24,transparent 70%);"></div>
+          <!-- Glow -->
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(237,27,36,0.12) 0%,transparent 60%);"></div>
+          <!-- Ghost text -->
+          <span style="position:absolute;bottom:-10px;right:-20px;font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(100px,20vw,220px);text-transform:uppercase;color:rgba(255,255,255,0.03);user-select:none;pointer-events:none;line-height:1;white-space:nowrap;">${m.nameDisplay[1]}</span>
+
+          <!-- Bike image (right) -->
+          <img src="${m.img}" alt="${m.name}" class="detail-hero-bike"
+               style="position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:55%;object-fit:contain;pointer-events:none;filter:drop-shadow(-24px 0 60px rgba(237,27,36,0.2));">
+          <!-- Gradient fade over image -->
+          <div style="position:absolute;inset:0;background:linear-gradient(95deg,rgba(10,10,10,0.97) 0%,rgba(10,10,10,0.8) 42%,rgba(10,10,10,0.1) 100%);"></div>
+
+          <!-- Back button + content -->
+          <div class="detail-hero-content" style="position:relative;z-index:2;max-width:1200px;width:100%;margin:0 auto;padding:80px 28px 100px;">
+            <a href="#home" style="display:inline-flex;align-items:center;gap:8px;color:#555;font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;margin-bottom:36px;transition:color 0.18s;"
+               onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#555'">
+              ← Tilbake til modeller
+            </a>
+            <span class="section-tag" style="margin-bottom:18px;display:block;">${m.category}</span>
+            <h1 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(44px,9vw,88px);font-weight:700;line-height:0.9;text-transform:uppercase;margin:0 0 18px;letter-spacing:-0.02em;">
+              ${m.nameDisplay[0]}<br><em style="color:#ED1B24;font-style:italic;">${m.nameDisplay[1]}</em>
+            </h1>
+            <div style="width:56px;height:3px;background:#ED1B24;margin:0 0 18px;"></div>
+            <p style="color:#888;font-family:'Rubik',sans-serif;font-size:16px;font-style:italic;margin:0 0 40px;font-weight:300;">${m.tagline}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+              <a href="#kontakt" class="btn-red" style="font-size:15px;padding:14px 36px;">Kontakt oss</a>
+              <a href="#" class="btn-outline" style="font-size:14px;">Bestill prøvetur</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Specs bar -->
+        <section style="background:#111;padding:0 24px;">
+          <div style="max-width:1200px;margin:0 auto;">
+            <div class="specs-bar-inner" style="display:flex;flex-wrap:wrap;gap:1px;margin-top:-1px;">
+              ${specsHtml}
+            </div>
+          </div>
+        </section>
+
+        <!-- Description + features -->
+        <section style="background:#111;padding:80px 24px;" class="detail-desc-section">
+          <div class="detail-desc-inner" style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:64px;">
+
+            <!-- Left: description -->
+            <div style="flex:1;min-width:280px;">
+              <span class="section-tag" style="margin-bottom:18px;display:block;">Om modellen</span>
+              <h2 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(26px,4vw,40px);font-weight:700;text-transform:uppercase;margin:0 0 24px;line-height:1.05;">${m.name}</h2>
+              <p style="color:#666;font-family:'Rubik',sans-serif;font-size:16px;line-height:1.85;margin:0 0 36px;font-weight:300;">${m.description}</p>
+              <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                <a href="#kontakt" class="btn-red">Kontakt for pris</a>
+                <a href="#" class="btn-outline">Last ned brosjyre</a>
+              </div>
+            </div>
+
+            <!-- Right: features -->
+            <div style="flex:1;min-width:260px;">
+              <span class="section-tag" style="margin-bottom:18px;display:block;">Spesifikasjoner</span>
+              <h3 style="color:#fff;font-family:'Oswald',sans-serif;font-size:20px;font-weight:600;text-transform:uppercase;margin:0 0 8px;letter-spacing:0.04em;">Nøkkelegenskaper</h3>
+              <div style="margin-top:8px;">
+                ${featuresHtml}
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Vi anbefaler også -->
+        <section style="background:#0d0d0d;padding:80px 24px;position:relative;overflow:hidden;">
+          <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(237,27,36,0.3),transparent);"></div>
+          <span style="position:absolute;bottom:-10px;left:-10px;font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(60px,14vw,160px);text-transform:uppercase;color:rgba(255,255,255,0.02);user-select:none;pointer-events:none;line-height:1;white-space:nowrap;">SUZUKI</span>
+
+          <div style="max-width:1200px;margin:0 auto;position:relative;z-index:1;">
+            <div style="margin-bottom:48px;">
+              <span class="section-tag" style="margin-bottom:14px;display:block;">Relaterte modeller</span>
+              <h2 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(26px,5vw,44px);font-weight:700;text-transform:uppercase;margin:0;line-height:1.0;">
+                Vi <span style="color:#ED1B24;">anbefaler</span> også
+              </h2>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;">
+              ${othersHtml}
+            </div>
+          </div>
+        </section>
+
+        <!-- Brand bar -->
+        <section style="background:#ED1B24;padding:28px 24px;">
+          <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px;">
+            <span style="color:#fff;font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;opacity:0.9;">Autorisert forhandler:</span>
+            <img src="brand_assets/Suzuki-Logo-PNG-Transparent.png" alt="Suzuki" style="height:44px;width:auto;">
+          </div>
+        </section>
+
+        <!-- Footer (reused) -->
+        <footer style="background:#1e1e1e;padding:64px 24px 32px;">
+          <div style="max-width:1200px;margin:0 auto;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:48px;margin-bottom:56px;">
+              <div>
+                <img src="brand_assets/Logo.png" alt="GMS" style="height:56px;width:auto;display:block;margin-bottom:18px;">
+                <p style="font-family:'Rubik',sans-serif;font-size:14px;line-height:1.75;color:#888;margin:0 0 20px;">
+                  Gjøvik Motor Service AS<br>Din lokale Suzuki-forhandler siden 1985.
+                </p>
+              </div>
+              <div>
+                <h4 style="color:#fff;font-family:'Oswald',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 18px;font-weight:600;">Kjøretøy</h4>
+                <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;">
+                  <li><a href="#motorsykler" class="foot-link">Motorsykler</a></li>
+                  <li><a href="#mopeder" class="foot-link">Mopeder</a></li>
+                  <li><a href="#atv" class="foot-link">ATV / SMV</a></li>
+                  <li><a href="#kontakt" class="foot-link">Brukte kjøretøy</a></li>
+                </ul>
+              </div>
+              <div>
+                <h4 style="color:#fff;font-family:'Oswald',sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 18px;font-weight:600;">Kontakt</h4>
+                <p style="font-family:'Rubik',sans-serif;font-size:14px;line-height:1.95;color:#888;margin:0;">
+                  Ringvegen 13, 2816 Gjøvik<br>
+                  <a href="tel:61135000" class="foot-link">61 13 50 00</a><br>
+                  <a href="mailto:post@gms.no" class="foot-link">post@gms.no</a>
+                </p>
+              </div>
+            </div>
+            <div style="border-top:1px solid #2e2e2e;padding-top:24px;">
+              <p style="font-family:'Rubik',sans-serif;font-size:13px;color:#555;margin:0;">
+                © 2025 Gjøvik Motor Service AS. Alle rettigheter forbeholdt.
+              </p>
+            </div>
+          </div>
+        </footer>
+      `;
+    }
+
+    // ── Render motorcycles listing page ────────────────────────────
+    const ALL_SEGMENTS = ['Adventure','Enduro','Sport','Classic','Scooter','Super Moto','Supersport'];
+    const ALL_KLASSE   = ['A1','A2','A'];
+    const ALL_MERKER   = [...new Set(Object.values(MODELS).filter(m => m.type === 'motorsykkel').map(m => m.merke))];
+
+    function renderMotorcycles() {
+      const allBikes = Object.values(MODELS).filter(m => m.type === 'motorsykkel');
+
+      const bikeCardsHtml = allBikes.map(m => `
+        <div class="product-card mc-card"
+             data-merke="${m.merke}"
+             data-segment="${m.segment}"
+             data-klasse="${m.klasse.join(',')}">
+          <div class="bike-img-wrap" style="height:210px;padding:28px 20px;display:flex;align-items:center;justify-content:center;">
+            <img src="${m.img}" alt="${m.name}"
+                 style="max-height:155px;max-width:100%;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.6));">
+          </div>
+          <div style="padding:18px 20px 24px;border-top:1px solid #252525;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <span style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;font-weight:600;">${m.segment}</span>
+              <div style="display:flex;gap:4px;">
+                ${m.klasse.map(k => `<span style="background:#1e1e1e;border:1px solid #2e2e2e;color:#666;font-family:'Oswald',sans-serif;font-size:10px;padding:2px 8px;letter-spacing:0.08em;text-transform:uppercase;">${k}</span>`).join('')}
+              </div>
+            </div>
+            <h3 style="color:#fff;font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;margin:0 0 10px;line-height:1.1;">${m.name}</h3>
+            <p style="color:#555;font-family:'Rubik',sans-serif;font-size:14px;line-height:1.6;margin:0 0 20px;font-weight:300;">${m.shortDesc}</p>
+            <a href="#${m.id}" class="btn-red" style="padding:10px 22px;font-size:13px;">Se modell</a>
+          </div>
+        </div>
+      `).join('');
+
+      const pillStyle = (active) =>
+        `display:inline-flex;align-items:center;padding:8px 18px;font-family:'Oswald',sans-serif;font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;border:none;transition:background 0.15s,color 0.15s;` +
+        (active
+          ? `background:#ED1B24;color:#fff;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));`
+          : `background:#1a1a1a;color:#666;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));`);
+
+      const merkePills = ['Alle', ...ALL_MERKER].map(v =>
+        `<button class="filter-pill" data-filter="merke" data-value="${v}" style="${pillStyle(v==='Alle')}">${v}</button>`
+      ).join('');
+
+      const segmentPills = ['Alle', ...ALL_SEGMENTS].map(v =>
+        `<button class="filter-pill" data-filter="segment" data-value="${v}" style="${pillStyle(v==='Alle')}">${v}</button>`
+      ).join('');
+
+      const klassePills = ['Alle', ...ALL_KLASSE].map(v =>
+        `<button class="filter-pill" data-filter="klasse" data-value="${v}" style="${pillStyle(v==='Alle')}">${v}</button>`
+      ).join('');
+
+      return `
+        <!-- Page header -->
+        <section style="position:relative;background:#0a0a0a;overflow:hidden;padding:72px 28px 64px;">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ED1B24,transparent 70%);"></div>
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 10% 50%,rgba(237,27,36,0.1) 0%,transparent 55%);"></div>
+          <span style="position:absolute;right:-20px;top:50%;transform:translateY(-50%);font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(80px,18vw,200px);text-transform:uppercase;color:rgba(255,255,255,0.025);user-select:none;pointer-events:none;line-height:1;white-space:nowrap;">SUZUKI</span>
+          <div style="max-width:1200px;margin:0 auto;position:relative;z-index:1;">
+            <a href="#home" style="display:inline-flex;align-items:center;gap:8px;color:#555;font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;margin-bottom:28px;transition:color 0.18s;"
+               onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#555'">← Hjem</a>
+            <span class="section-tag" style="margin-bottom:16px;display:block;">Vårt utvalg</span>
+            <h1 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(36px,7vw,72px);font-weight:700;text-transform:uppercase;margin:0;line-height:0.95;">
+              Alle<br><em style="color:#ED1B24;font-style:italic;">Motorsykler</em>
+            </h1>
+          </div>
+        </section>
+
+        <!-- Filter bar -->
+        <section class="filter-sticky-bar" style="background:#111;border-bottom:1px solid #1e1e1e;padding:24px 28px;position:sticky;top:64px;z-index:100;backdrop-filter:blur(8px);">
+          <div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">
+
+            <div class="filter-row" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span class="filter-label" style="color:#444;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;min-width:80px;">Merke</span>
+              <div class="filter-row-pills" style="display:flex;flex-wrap:wrap;gap:6px;">${merkePills}</div>
+            </div>
+
+            <div class="filter-row" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span class="filter-label" style="color:#444;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;min-width:80px;">Segment</span>
+              <div class="filter-row-pills" style="display:flex;flex-wrap:wrap;gap:6px;">${segmentPills}</div>
+            </div>
+
+            <div class="filter-row" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span class="filter-label" style="color:#444;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;min-width:80px;">Klasse</span>
+              <div class="filter-row-pills" style="display:flex;flex-wrap:wrap;gap:6px;">${klassePills}</div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid #1a1a1a;">
+              <span id="mc-count" style="color:#555;font-family:'Rubik',sans-serif;font-size:13px;">${allBikes.length} modeller vises</span>
+              <button onclick="resetFilters()" style="background:none;border:none;color:#444;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:color 0.15s;padding:0;"
+                      onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#444'">Nullstill filter ×</button>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Grid -->
+        <section style="background:#111;padding:48px 28px 80px;">
+          <div style="max-width:1200px;margin:0 auto;">
+            <div id="mc-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+              ${bikeCardsHtml}
+            </div>
+            <div id="mc-empty" style="display:none;text-align:center;padding:80px 0;">
+              <p style="color:#333;font-family:'Oswald',sans-serif;font-size:22px;text-transform:uppercase;letter-spacing:0.1em;">Ingen modeller matcher filteret</p>
+              <button onclick="resetFilters()" class="btn-red" style="margin-top:20px;">Nullstill filter</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Brand bar -->
+        <section style="background:#ED1B24;padding:28px 24px;">
+          <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px;">
+            <span style="color:#fff;font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;opacity:0.9;">Autorisert forhandler:</span>
+            <img src="brand_assets/Suzuki-Logo-PNG-Transparent.png" alt="Suzuki" style="height:44px;width:auto;">
+          </div>
+        </section>
+      `;
+    }
+
+    // ── Filter logic (runs after renderMotorcycles injects DOM) ────
+    const activeFilters = { merke: 'Alle', segment: 'Alle', klasse: 'Alle' };
+
+    function applyFilters() {
+      const cards = document.querySelectorAll('.mc-card');
+      let visible = 0;
+      cards.forEach(card => {
+        const merkeOk   = activeFilters.merke   === 'Alle' || card.dataset.merke   === activeFilters.merke;
+        const segmentOk = activeFilters.segment === 'Alle' || card.dataset.segment === activeFilters.segment;
+        const klasseOk  = activeFilters.klasse  === 'Alle' || card.dataset.klasse.split(',').includes(activeFilters.klasse);
+        const show = merkeOk && segmentOk && klasseOk;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      const countEl = document.getElementById('mc-count');
+      const emptyEl = document.getElementById('mc-empty');
+      const gridEl  = document.getElementById('mc-grid');
+      if (countEl) countEl.textContent = `${visible} modell${visible === 1 ? '' : 'er'} vises`;
+      if (emptyEl) emptyEl.style.display = visible === 0 ? 'block' : 'none';
+      if (gridEl)  gridEl.style.display  = visible === 0 ? 'none' : 'grid';
+    }
+
+    function pillStyle(active) {
+      const base = 'display:inline-flex;align-items:center;padding:8px 18px;font-family:Oswald,sans-serif;font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;border:none;transition:background 0.15s,color 0.15s;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));';
+      return base + (active ? 'background:#ED1B24;color:#fff;' : 'background:#1a1a1a;color:#666;');
+    }
+
+    function handleFilterClick(e) {
+      const btn = e.target.closest('.filter-pill');
+      if (!btn) return;
+      const { filter, value } = btn.dataset;
+      activeFilters[filter] = value;
+      // Update pill styles for this filter group
+      document.querySelectorAll(`.filter-pill[data-filter="${filter}"]`).forEach(p => {
+        p.style.cssText = pillStyle(p.dataset.value === value);
+      });
+      applyFilters();
+    }
+
+    function resetFilters() {
+      activeFilters.merke = activeFilters.segment = activeFilters.klasse = 'Alle';
+      document.querySelectorAll('.filter-pill').forEach(p => {
+        p.style.cssText = pillStyle(p.dataset.value === 'Alle');
+      });
+      applyFilters();
+    }
+
+    // ── Generic vehicle listing page ────────────────────────────
+    function renderVehiclePage(config) {
+      const { title, titleRed, tag, ghost, segments, klasser, merker, vehicles } = config;
+
+      const vehicleCardsHtml = vehicles.length ? vehicles.map(m => `
+        <div class="product-card mc-card"
+             data-merke="${m.merke}" data-segment="${m.segment}" data-klasse="${m.klasse.join(',')}">
+          <div class="bike-img-wrap" style="height:210px;padding:28px 20px;display:flex;align-items:center;justify-content:center;">
+            <img src="${m.img}" alt="${m.name}"
+                 style="max-height:155px;max-width:100%;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.6));">
+          </div>
+          <div style="padding:18px 20px 24px;border-top:1px solid #252525;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <span style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;font-weight:600;">${m.segment}</span>
+              <div style="display:flex;gap:4px;">${m.klasse.map(k=>`<span style="background:#1e1e1e;border:1px solid #2e2e2e;color:#666;font-family:'Oswald',sans-serif;font-size:10px;padding:2px 8px;letter-spacing:0.08em;text-transform:uppercase;">${k}</span>`).join('')}</div>
+            </div>
+            <h3 style="color:#fff;font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;margin:0 0 10px;line-height:1.1;">${m.name}</h3>
+            <p style="color:#555;font-family:'Rubik',sans-serif;font-size:14px;line-height:1.6;margin:0 0 20px;font-weight:300;">${m.shortDesc}</p>
+            <a href="#${m.id}" class="btn-red" style="padding:10px 22px;font-size:13px;">Se modell</a>
+          </div>
+        </div>
+      `).join('') : `
+        <div style="grid-column:1/-1;text-align:center;padding:80px 24px;">
+          <div style="display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;background:#161616;border:1px solid #1e1e1e;margin-bottom:24px;">
+            <span style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:28px;font-weight:700;">!</span>
+          </div>
+          <p style="color:#333;font-family:'Oswald',sans-serif;font-size:20px;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 10px;">Ingen modeller lagt inn ennå</p>
+          <p style="color:#2a2a2a;font-family:'Rubik',sans-serif;font-size:14px;margin:0 0 28px;">Ta kontakt med oss for informasjon om tilgjengelige modeller.</p>
+          <a href="#kontakt" class="btn-red" style="font-size:13px;padding:11px 28px;">Kontakt oss</a>
+        </div>
+      `;
+
+      const pillStyle = (active) =>
+        `display:inline-flex;align-items:center;padding:8px 18px;font-family:'Oswald',sans-serif;font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;border:none;transition:background 0.15s,color 0.15s;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));` +
+        (active ? `background:#ED1B24;color:#fff;` : `background:#1a1a1a;color:#666;`);
+
+      const merkePills   = ['Alle',...merker].map(v=>`<button class="filter-pill" data-filter="merke" data-value="${v}" style="${pillStyle(v==='Alle')}">${v}</button>`).join('');
+      const segmentPills = ['Alle',...segments].map(v=>`<button class="filter-pill" data-filter="segment" data-value="${v}" style="${pillStyle(v==='Alle')}">${v}</button>`).join('');
+      const klassePills  = ['Alle',...klasser].map(v=>`<button class="filter-pill" data-filter="klasse" data-value="${v}" style="${pillStyle(v==='Alle')}">${v}</button>`).join('');
+
+      return `
+        <section style="position:relative;background:#0a0a0a;overflow:hidden;padding:72px 28px 64px;" class="vehicle-page-header">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ED1B24,transparent 70%);"></div>
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 10% 50%,rgba(237,27,36,0.1) 0%,transparent 55%);"></div>
+          <span style="position:absolute;right:-20px;top:50%;transform:translateY(-50%);font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(80px,18vw,200px);text-transform:uppercase;color:rgba(255,255,255,0.025);user-select:none;pointer-events:none;line-height:1;white-space:nowrap;">${ghost}</span>
+          <div style="max-width:1200px;margin:0 auto;position:relative;z-index:1;">
+            <a href="#home" style="display:inline-flex;align-items:center;gap:8px;color:#555;font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;margin-bottom:28px;transition:color 0.18s;"
+               onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#555'">← Hjem</a>
+            <span class="section-tag" style="margin-bottom:16px;display:block;">${tag}</span>
+            <h1 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(36px,7vw,72px);font-weight:700;text-transform:uppercase;margin:0;line-height:0.95;">
+              ${title}<br><em style="color:#ED1B24;font-style:italic;">${titleRed}</em>
+            </h1>
+          </div>
+        </section>
+
+        <section class="filter-sticky-bar" style="background:#111;border-bottom:1px solid #1e1e1e;padding:24px 28px;position:sticky;top:64px;z-index:100;">
+          <div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">
+            <div class="filter-row" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span class="filter-label" style="color:#444;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;min-width:80px;">Merke</span>
+              <div class="filter-row-pills" style="display:flex;flex-wrap:wrap;gap:6px;">${merkePills}</div>
+            </div>
+            <div class="filter-row" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span class="filter-label" style="color:#444;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;min-width:80px;">Segment</span>
+              <div class="filter-row-pills" style="display:flex;flex-wrap:wrap;gap:6px;">${segmentPills}</div>
+            </div>
+            <div class="filter-row" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span class="filter-label" style="color:#444;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;min-width:80px;">Klasse</span>
+              <div class="filter-row-pills" style="display:flex;flex-wrap:wrap;gap:6px;">${klassePills}</div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid #1a1a1a;">
+              <span id="mc-count" style="color:#555;font-family:'Rubik',sans-serif;font-size:13px;">${vehicles.length} modeller vises</span>
+              <button onclick="resetFilters()" style="background:none;border:none;color:#444;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:color 0.15s;padding:0;"
+                      onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#444'">Nullstill filter ×</button>
+            </div>
+          </div>
+        </section>
+
+        <section style="background:#111;padding:48px 28px 80px;" class="vehicle-cards-section">
+          <div style="max-width:1200px;margin:0 auto;">
+            <div id="mc-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+              ${vehicleCardsHtml}
+            </div>
+            <div id="mc-empty" style="display:none;text-align:center;padding:80px 0;">
+              <p style="color:#333;font-family:'Oswald',sans-serif;font-size:22px;text-transform:uppercase;letter-spacing:0.1em;">Ingen modeller matcher filteret</p>
+              <button onclick="resetFilters()" class="btn-red" style="margin-top:20px;">Nullstill filter</button>
+            </div>
+          </div>
+        </section>
+
+        <section style="background:#ED1B24;padding:28px 24px;">
+          <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px;">
+            <span style="color:#fff;font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;opacity:0.9;">Autorisert forhandler:</span>
+            <img src="brand_assets/Suzuki-Logo-PNG-Transparent.png" alt="Suzuki" style="height:44px;width:auto;">
+          </div>
+        </section>
+      `;
+    }
+
+    // ── Render utstyr category page ─────────────────────────────
+    const UTSTYR_KATEGORIER = [
+      {
+        id: 'hjelmer',
+        name: 'Hjelmer',
+        img: 'brand_assets/Utstyr/hjelmer/MC%20Helmet%20HJChvit.png',
+        desc: 'Full-face, modulære og off-road hjelmer fra de beste merkene.',
+        merker: ['HJC','Shoei','Arai','Bell','AGV','Shark'],
+        typer: ['Full-face','Open-face','Modulær','Off-road','Jet'],
+        products: [
+          {
+            id: 'hjc-rpha71-hvit',
+            name: 'HJC RPHA 71',
+            merke: 'HJC',
+            type: 'Full-face',
+            img: 'brand_assets/Utstyr/hjelmer/MC%20Helmet%20HJChvit.png',
+            desc: 'Lett og komfortabel full-face hjelm. Dobbelt D-ring lukking og god ventilasjon.',
+          },
+        ],
+      },
+      {
+        id: 'hansker',
+        name: 'MC Hansker',
+        img: 'brand_assets/Utstyr/mc%20hansker/MC%20Alpine%20gloves.png',
+        desc: 'Sommer-, vinter- og sportshansker for alle forhold.',
+        merker: ['Alpinestars','Dainese','Rev\'it','Five','Held','Spidi'],
+        typer: ['Sommer','Vinter','Sport','Korte','Lange'],
+        products: [
+          {
+            id: 'alpinestars-morph-street',
+            name: 'Alpinestars Morph Street',
+            merke: 'Alpinestars',
+            type: 'Sport',
+            img: 'brand_assets/Utstyr/mc%20hansker/MC%20Alpine%20gloves.png',
+            desc: 'Allsidig sport-hanske med CE-beskyttelse. Passer for både by og landevei.',
+          },
+        ],
+      },
+      {
+        id: 'vedlikehold',
+        name: 'Vedlikehold',
+        img: 'brand_assets/Utstyr/vedlikehold/KJEDE.png',
+        desc: 'Alt du trenger for å holde sykkelen i topp stand.',
+        merker: [],
+        typer: ['Kjedespray','Kjederens','Kjedebørste','Mikrofiberkluter','Motorsykkelshampo','WD-40','Paddock stand','Motorolje + filter'],
+        products: [
+          {
+            id: 'kjedespray',
+            name: 'Kjedespray',
+            merke: 'GMS',
+            type: 'Kjedespray',
+            img: 'brand_assets/Utstyr/vedlikehold/KJEDE.png',
+            desc: 'Effektiv kjedespray for god smøring og beskyttelse mot rust og slitasje.',
+          },
+        ],
+      },
+    ];
+
+    function renderUtstyr() {
+      const catBoxes = UTSTYR_KATEGORIER.map(k => `
+        <a href="#utstyr-${k.id}"
+           style="position:relative;overflow:hidden;display:flex;flex-direction:column;background:#161616;border:1px solid #1e1e1e;text-decoration:none;
+                  box-shadow:0 4px 24px rgba(0,0,0,0.4);transition:transform 0.3s,box-shadow 0.3s;"
+           onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 16px 48px rgba(237,27,36,0.2)';this.querySelector('.cat-name').style.color='#ED1B24';"
+           onmouseout="this.style.transform='';this.style.boxShadow='0 4px 24px rgba(0,0,0,0.4)';this.querySelector('.cat-name').style.color='#fff';">
+          <!-- Top accent -->
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ED1B24,transparent 70%);"></div>
+          <!-- Image area -->
+          <div style="height:280px;display:flex;align-items:center;justify-content:center;padding:32px;background:#111;overflow:hidden;position:relative;">
+            <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(237,27,36,0.08) 0%,transparent 65%);"></div>
+            <img src="${k.img}" alt="${k.name}"
+                 style="max-height:220px;max-width:100%;object-fit:contain;filter:drop-shadow(0 12px 28px rgba(0,0,0,0.7));
+                        transition:transform 0.45s cubic-bezier(0.25,0.46,0.45,0.94);position:relative;z-index:1;"
+                 onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+          </div>
+          <!-- Label -->
+          <div style="padding:28px 32px 32px;border-top:1px solid #222;">
+            <p style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.18em;margin:0 0 10px;">Kategori</p>
+            <h3 class="cat-name" style="color:#fff;font-family:'Oswald',sans-serif;font-size:32px;font-weight:700;text-transform:uppercase;margin:0 0 12px;line-height:1;transition:color 0.2s;">${k.name}</h3>
+            <p style="color:#555;font-family:'Rubik',sans-serif;font-size:14px;line-height:1.65;margin:0 0 20px;font-weight:300;">${k.desc}</p>
+            <span style="display:inline-flex;align-items:center;gap:8px;color:#ED1B24;font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;">
+              Se alle ${k.name} <span style="font-size:16px;">→</span>
+            </span>
+          </div>
+        </a>
+      `).join('');
+
+      return `
+        <section style="position:relative;background:#0a0a0a;overflow:hidden;padding:72px 28px 64px;">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ED1B24,transparent 70%);"></div>
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 10% 50%,rgba(237,27,36,0.08) 0%,transparent 55%);"></div>
+          <span style="position:absolute;right:-20px;top:50%;transform:translateY(-50%);font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(80px,18vw,200px);text-transform:uppercase;color:rgba(255,255,255,0.025);user-select:none;pointer-events:none;line-height:1;white-space:nowrap;">UTSTYR</span>
+          <div style="max-width:1200px;margin:0 auto;position:relative;z-index:1;">
+            <a href="#home" style="display:inline-flex;align-items:center;gap:8px;color:#555;font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;margin-bottom:28px;transition:color 0.18s;"
+               onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#555'">← Hjem</a>
+            <span class="section-tag" style="margin-bottom:16px;display:block;">MC-utstyr & klær</span>
+            <h1 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(36px,7vw,72px);font-weight:700;text-transform:uppercase;margin:0 0 12px;line-height:0.95;">
+              Velg<br><em style="color:#ED1B24;font-style:italic;">kategori</em>
+            </h1>
+            <p style="color:#444;font-family:'Rubik',sans-serif;font-size:15px;margin:16px 0 0;font-weight:300;">Velg en kategori for å se produkter og filtrere etter merke.</p>
+          </div>
+        </section>
+
+        <section style="background:#111;padding:56px 28px 80px;">
+          <div style="max-width:1200px;margin:0 auto;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;">
+              ${catBoxes}
+            </div>
+          </div>
+        </section>
+
+        <section style="background:#ED1B24;padding:28px 24px;">
+          <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px;">
+            <span style="color:#fff;font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;opacity:0.9;">Autorisert forhandler:</span>
+            <img src="brand_assets/Suzuki-Logo-PNG-Transparent.png" alt="Suzuki" style="height:44px;width:auto;">
+          </div>
+        </section>
+      `;
+    }
+
+    // ── Render utstyr product listing ───────────────────────────
+    function renderUtstyrKategori(katId) {
+      const kat = UTSTYR_KATEGORIER.find(k => k.id === katId);
+      if (!kat) return '';
+
+      const pStyle = (active) =>
+        `display:inline-flex;align-items:center;padding:8px 18px;font-family:'Oswald',sans-serif;font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;border:none;transition:background 0.15s,color 0.15s;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));` +
+        (active ? `background:#ED1B24;color:#fff;` : `background:#1a1a1a;color:#666;`);
+
+      const merkePills = ['Alle',...kat.merker].map(v =>
+        `<button class="filter-pill" data-filter="merke" data-value="${v}" style="${pStyle(v==='Alle')}">${v}</button>`
+      ).join('');
+
+      const typePills = ['Alle',...kat.typer].map(v =>
+        `<button class="filter-pill" data-filter="segment" data-value="${v}" style="${pStyle(v==='Alle')}">${v}</button>`
+      ).join('');
+
+      return `
+        <section style="position:relative;background:#0a0a0a;overflow:hidden;padding:72px 28px 64px;">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ED1B24,transparent 70%);"></div>
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 10% 50%,rgba(237,27,36,0.08) 0%,transparent 55%);"></div>
+          <span style="position:absolute;right:-20px;top:50%;transform:translateY(-50%);font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(80px,18vw,200px);text-transform:uppercase;color:rgba(255,255,255,0.025);user-select:none;pointer-events:none;line-height:1;white-space:nowrap;">${kat.name.toUpperCase()}</span>
+          <div style="max-width:1200px;margin:0 auto;position:relative;z-index:1;">
+            <a href="#utstyr" style="display:inline-flex;align-items:center;gap:8px;color:#555;font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;margin-bottom:28px;transition:color 0.18s;"
+               onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#555'">← Utstyr</a>
+            <span class="section-tag" style="margin-bottom:16px;display:block;">MC-utstyr</span>
+            <h1 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(36px,7vw,72px);font-weight:700;text-transform:uppercase;margin:0;line-height:0.95;">
+              Alle<br><em style="color:#ED1B24;font-style:italic;">${kat.name}</em>
+            </h1>
+          </div>
+        </section>
+
+        <section style="background:#111;border-bottom:1px solid #1e1e1e;padding:24px 28px;position:sticky;top:64px;z-index:100;">
+          <div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">
+            ${kat.merker.length > 0 ? `
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span style="color:#444;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;min-width:80px;">Merke</span>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">${merkePills}</div>
+            </div>` : ''}
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span style="color:#444;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;min-width:80px;">Type</span>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">${typePills}</div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid #1a1a1a;">
+              <span id="mc-count" style="color:#555;font-family:'Rubik',sans-serif;font-size:13px;">${kat.products.length} produkt${kat.products.length === 1 ? '' : 'er'} vises</span>
+              <button onclick="resetFilters()" style="background:none;border:none;color:#444;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:color 0.15s;padding:0;"
+                      onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#444'">Nullstill filter ×</button>
+            </div>
+          </div>
+        </section>
+
+        <section style="background:#111;padding:48px 28px 80px;">
+          <div style="max-width:1200px;margin:0 auto;">
+            <div id="mc-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+              ${kat.products.map(p => `
+                <div class="product-card mc-card" data-merke="${p.merke}" data-segment="${p.type}" data-klasse="alle">
+                  <div class="bike-img-wrap" style="height:240px;padding:28px 20px;display:flex;align-items:center;justify-content:center;">
+                    <img src="${p.img}" alt="${p.name}"
+                         style="max-height:185px;max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 20px rgba(0,0,0,0.6));">
+                  </div>
+                  <div style="padding:18px 20px 24px;border-top:1px solid #252525;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                      <span style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;font-weight:600;">${p.merke}</span>
+                      <span style="background:#1e1e1e;border:1px solid #2e2e2e;color:#666;font-family:'Oswald',sans-serif;font-size:10px;padding:2px 8px;letter-spacing:0.08em;text-transform:uppercase;">${p.type}</span>
+                    </div>
+                    <h3 style="color:#fff;font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;text-transform:uppercase;margin:0 0 10px;line-height:1.1;">${p.name}</h3>
+                    <p style="color:#555;font-family:'Rubik',sans-serif;font-size:14px;line-height:1.6;margin:0 0 20px;font-weight:300;">${p.desc}</p>
+                    <a href="#kontakt" class="btn-red" style="padding:10px 22px;font-size:13px;">Kontakt for pris</a>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div id="mc-empty" style="display:none;text-align:center;padding:80px 0;">
+              <p style="color:#333;font-family:'Oswald',sans-serif;font-size:22px;text-transform:uppercase;letter-spacing:0.1em;">Ingen produkter matcher filteret</p>
+              <button onclick="resetFilters()" class="btn-red" style="margin-top:20px;">Nullstill filter</button>
+            </div>
+          </div>
+        </section>
+
+        <section style="background:#ED1B24;padding:28px 24px;">
+          <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px;">
+            <span style="color:#fff;font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;opacity:0.9;">Autorisert forhandler:</span>
+            <img src="brand_assets/Suzuki-Logo-PNG-Transparent.png" alt="Suzuki" style="height:44px;width:auto;">
+          </div>
+        </section>
+      `;
+    }
+
+    // ── Render contact page ──────────────────────────────────────
+    function renderContact() {
+      return `
+        <!-- Header -->
+        <section style="position:relative;background:#0a0a0a;overflow:hidden;padding:72px 28px 64px;">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ED1B24,transparent 70%);"></div>
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 10% 50%,rgba(237,27,36,0.08) 0%,transparent 55%);"></div>
+          <span style="position:absolute;right:-20px;top:50%;transform:translateY(-50%);font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(80px,18vw,200px);text-transform:uppercase;color:rgba(255,255,255,0.025);user-select:none;pointer-events:none;line-height:1;white-space:nowrap;">KONTAKT</span>
+          <div style="max-width:1200px;margin:0 auto;position:relative;z-index:1;">
+            <a href="#home" style="display:inline-flex;align-items:center;gap:8px;color:#555;font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;margin-bottom:28px;transition:color 0.18s;"
+               onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#555'">← Hjem</a>
+            <span class="section-tag" style="margin-bottom:16px;display:block;">Ta kontakt</span>
+            <h1 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(36px,7vw,72px);font-weight:700;text-transform:uppercase;margin:0;line-height:0.95;">
+              Kontakt<br><em style="color:#ED1B24;font-style:italic;">oss</em>
+            </h1>
+          </div>
+        </section>
+
+        <!-- Content -->
+        <section style="background:#111;padding:64px 28px 80px;">
+          <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:56px;">
+
+            <!-- Form -->
+            <div style="flex:2;min-width:300px;">
+              <span class="section-tag" style="margin-bottom:20px;display:block;">Send oss en melding</span>
+
+              <form onsubmit="handleContactSubmit(event)" style="display:flex;flex-direction:column;gap:16px;">
+
+                <!-- Navn + Telefon -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                  <div>
+                    <label style="display:block;color:#555;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:8px;">Navn *</label>
+                    <input type="text" required placeholder="Ola Nordmann"
+                           style="width:100%;padding:14px 16px;background:#161616;border:1px solid #252525;color:#ccc;font-family:'Rubik',sans-serif;font-size:15px;outline:none;transition:border-color 0.18s;"
+                           onfocus="this.style.borderColor='#ED1B24'" onblur="this.style.borderColor='#252525'">
+                  </div>
+                  <div>
+                    <label style="display:block;color:#555;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:8px;">Telefon</label>
+                    <input type="tel" placeholder="999 00 000"
+                           style="width:100%;padding:14px 16px;background:#161616;border:1px solid #252525;color:#ccc;font-family:'Rubik',sans-serif;font-size:15px;outline:none;transition:border-color 0.18s;"
+                           onfocus="this.style.borderColor='#ED1B24'" onblur="this.style.borderColor='#252525'">
+                  </div>
+                </div>
+
+                <!-- E-post -->
+                <div>
+                  <label style="display:block;color:#555;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:8px;">E-post *</label>
+                  <input type="email" required placeholder="ola@epost.no"
+                         style="width:100%;padding:14px 16px;background:#161616;border:1px solid #252525;color:#ccc;font-family:'Rubik',sans-serif;font-size:15px;outline:none;transition:border-color 0.18s;"
+                         onfocus="this.style.borderColor='#ED1B24'" onblur="this.style.borderColor='#252525'">
+                </div>
+
+                <!-- Tema -->
+                <div>
+                  <label style="display:block;color:#555;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:8px;">Tema *</label>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;" id="tema-pills">
+                    ${['Deler','Verksted','Prøvekjøring','Kjøp av sykkel','Service','Annet'].map((t,i) => `
+                      <button type="button" class="tema-pill" data-tema="${t}"
+                              onclick="selectTema(this)"
+                              style="padding:10px 20px;font-family:'Oswald',sans-serif;font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;border:1px solid #252525;background:${i===0?'#ED1B24':'#161616'};color:${i===0?'#fff':'#666'};transition:background 0.15s,color 0.15s,border-color 0.15s;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));">
+                        ${t}
+                      </button>
+                    `).join('')}
+                  </div>
+                  <input type="hidden" id="tema-value" value="Deler">
+                </div>
+
+                <!-- Melding -->
+                <div>
+                  <label style="display:block;color:#555;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:8px;">Melding *</label>
+                  <textarea required rows="6" placeholder="Fortell oss hva det gjelder..."
+                            style="width:100%;padding:14px 16px;background:#161616;border:1px solid #252525;color:#ccc;font-family:'Rubik',sans-serif;font-size:15px;line-height:1.7;resize:vertical;outline:none;transition:border-color 0.18s;"
+                            onfocus="this.style.borderColor='#ED1B24'" onblur="this.style.borderColor='#252525'"></textarea>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+                  <button type="submit" class="btn-red" style="font-size:15px;padding:15px 40px;">Send melding</button>
+                  <span style="color:#333;font-family:'Rubik',sans-serif;font-size:13px;">* Obligatorisk felt</span>
+                </div>
+
+                <!-- Success msg -->
+                <div id="form-success" style="display:none;background:#0d1f0d;border:1px solid #1a3a1a;padding:16px 20px;">
+                  <p style="color:#4caf50;font-family:'Oswald',sans-serif;font-size:15px;margin:0;text-transform:uppercase;letter-spacing:0.08em;">✓ Meldingen er sendt! Vi tar kontakt snart.</p>
+                </div>
+
+              </form>
+            </div>
+
+            <!-- Contact info -->
+            <div style="flex:1;min-width:260px;">
+              <span class="section-tag" style="margin-bottom:20px;display:block;">Kontaktinfo</span>
+
+              <div style="display:flex;flex-direction:column;gap:0;">
+
+                <div style="padding:24px 0;border-bottom:1px solid #1e1e1e;">
+                  <p style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;margin:0 0 8px;">Adresse</p>
+                  <p style="color:#ccc;font-family:'Rubik',sans-serif;font-size:16px;margin:0;line-height:1.6;">Ringvegen 13<br>2816 Gjøvik</p>
+                </div>
+
+                <div style="padding:24px 0;border-bottom:1px solid #1e1e1e;">
+                  <p style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;margin:0 0 8px;">Telefon</p>
+                  <a href="tel:61135000" style="color:#ccc;font-family:'Rubik',sans-serif;font-size:16px;text-decoration:none;transition:color 0.15s;"
+                     onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#ccc'">61 13 50 00</a>
+                </div>
+
+                <div style="padding:24px 0;border-bottom:1px solid #1e1e1e;">
+                  <p style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;margin:0 0 8px;">E-post</p>
+                  <a href="mailto:post@gms-as.no" style="color:#ccc;font-family:'Rubik',sans-serif;font-size:16px;text-decoration:none;transition:color 0.15s;"
+                     onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#ccc'">post@gms-as.no</a>
+                </div>
+
+                <div style="padding:24px 0;border-bottom:1px solid #1e1e1e;">
+                  <p style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;margin:0 0 10px;">Åpningstider</p>
+                  <table style="border-collapse:collapse;width:100%;">
+                    <tr><td style="color:#666;font-family:'Rubik',sans-serif;font-size:14px;padding:3px 0;padding-right:24px;">Mandag – Fredag</td><td style="color:#ccc;font-family:'Rubik',sans-serif;font-size:14px;">08:00 – 17:00</td></tr>
+                    <tr><td style="color:#666;font-family:'Rubik',sans-serif;font-size:14px;padding:3px 0;padding-right:24px;">Lørdag</td><td style="color:#ccc;font-family:'Rubik',sans-serif;font-size:14px;">09:00 – 14:00</td></tr>
+                    <tr><td style="color:#666;font-family:'Rubik',sans-serif;font-size:14px;padding:3px 0;padding-right:24px;">Søndag</td><td style="color:#555;font-family:'Rubik',sans-serif;font-size:14px;">Stengt</td></tr>
+                  </table>
+                </div>
+
+              </div>
+
+              <!-- Map placeholder -->
+              <div style="margin-top:28px;background:#161616;border:1px solid #1e1e1e;height:180px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+                <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(237,27,36,0.06) 0%,transparent 70%);"></div>
+                <div style="text-align:center;position:relative;z-index:1;">
+                  <p style="color:#333;font-family:'Oswald',sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 12px;">Ringvegen 13, 2816 Gjøvik</p>
+                  <a href="https://maps.google.com/?q=Ringvegen+13,2816+Gjøvik" target="_blank" class="btn-red" style="font-size:12px;padding:9px 20px;">Åpne i Google Maps</a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Brand bar -->
+        <section style="background:#ED1B24;padding:28px 24px;">
+          <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px;">
+            <span style="color:#fff;font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;opacity:0.9;">Autorisert forhandler:</span>
+            <img src="brand_assets/Suzuki-Logo-PNG-Transparent.png" alt="Suzuki" style="height:44px;width:auto;">
+          </div>
+        </section>
+      `;
+    }
+
+    function selectTema(btn) {
+      document.querySelectorAll('.tema-pill').forEach(p => {
+        p.style.background = '#161616';
+        p.style.color = '#666';
+        p.style.borderColor = '#252525';
+      });
+      btn.style.background = '#ED1B24';
+      btn.style.color = '#fff';
+      btn.style.borderColor = '#ED1B24';
+      document.getElementById('tema-value').value = btn.dataset.tema;
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      document.getElementById('form-success').style.display = 'block';
+      e.target.reset();
+      // Reset tema pills
+      document.querySelectorAll('.tema-pill').forEach((p,i) => {
+        p.style.background = i===0 ? '#ED1B24' : '#161616';
+        p.style.color = i===0 ? '#fff' : '#666';
+      });
+    }
+
+    function renderOmOss() {
+      return `
+        <!-- Header -->
+        <section style="position:relative;background:#0a0a0a;overflow:hidden;padding:72px 28px 64px;">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#ED1B24,transparent 70%);"></div>
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 10% 50%,rgba(237,27,36,0.08) 0%,transparent 55%);"></div>
+          <span style="position:absolute;right:-20px;top:50%;transform:translateY(-50%);font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(80px,18vw,200px);text-transform:uppercase;color:rgba(255,255,255,0.025);user-select:none;pointer-events:none;line-height:1;white-space:nowrap;">GMS</span>
+          <div style="max-width:1200px;margin:0 auto;position:relative;z-index:1;">
+            <a href="#home" style="display:inline-flex;align-items:center;gap:8px;color:#555;font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;margin-bottom:28px;transition:color 0.18s;"
+               onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#555'">← Hjem</a>
+            <span class="section-tag" style="margin-bottom:16px;display:block;">Vår historie</span>
+            <h1 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(36px,7vw,72px);font-weight:700;text-transform:uppercase;margin:0;line-height:0.95;">
+              Om<br><em style="color:#ED1B24;font-style:italic;">oss</em>
+            </h1>
+          </div>
+        </section>
+
+        <!-- Main content -->
+        <section style="background:#111;padding:72px 28px 80px;" class="about-main-section">
+          <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:64px;align-items:flex-start;">
+
+            <!-- Text -->
+            <div style="flex:2;min-width:300px;">
+              <span class="section-tag" style="margin-bottom:20px;display:block;">MC-butikken på Gjøvik</span>
+              <h2 style="color:#fff;font-family:'Oswald',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:700;text-transform:uppercase;margin:0 0 28px;line-height:1.05;">
+                Velkommen til<br><em style="color:#ED1B24;font-style:italic;">GMS Gjøvik Motorservice</em>
+              </h2>
+              <p style="color:#888;font-family:'Rubik',sans-serif;font-size:16px;line-height:1.85;margin:0 0 20px;font-weight:300;">
+                Vi på GMS Gjøvik Motorservice selger nye motorsykler fra Suzuki. Vi selger også brukte motorsykler og tar gjerne innbytte og ordner finansiering ved kjøp av motorsykkel hos oss. Vi selger også mopeder og lette motorsykler og motorsykler fra Suzuki.
+              </p>
+              <p style="color:#888;font-family:'Rubik',sans-serif;font-size:16px;line-height:1.85;margin:0 0 40px;font-weight:300;">
+                Hos oss får du det meste på to hjul!
+              </p>
+
+              <!-- Stat row -->
+              <div class="about-stat-row" style="display:flex;flex-wrap:wrap;gap:0;border-top:1px solid #1e1e1e;padding-top:40px;">
+                <div class="about-stat-item" style="flex:1;min-width:140px;padding:0 32px 0 0;border-right:1px solid #1e1e1e;margin-right:32px;display:flex;flex-direction:column;">
+                  <div style="height:110px;display:flex;align-items:center;">
+                    <div id="om-oss-counter" style="font-family:'Oswald',sans-serif;font-size:clamp(48px,8vw,80px);font-weight:700;color:#ED1B24;line-height:1;">25</div>
+                  </div>
+                  <div style="font-family:'Oswald',sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:0.12em;color:#555;margin-top:8px;">År i 2026</div>
+                </div>
+                <div class="about-stat-item" style="flex:1;min-width:140px;padding:0 32px 0 0;border-right:1px solid #1e1e1e;margin-right:32px;display:flex;flex-direction:column;">
+                  <div style="height:110px;display:flex;align-items:center;">
+                    <div style="font-family:'Oswald',sans-serif;font-size:clamp(48px,8vw,80px);font-weight:700;color:#fff;line-height:1;">Gjøvik</div>
+                  </div>
+                  <div style="font-family:'Oswald',sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:0.12em;color:#555;margin-top:8px;">Lokalt forankret</div>
+                </div>
+                <div class="about-stat-item" style="flex:1;min-width:140px;padding:0;display:flex;flex-direction:column;">
+                  <div style="height:110px;display:flex;align-items:center;">
+                    <img src="brand_assets/Suzuki2logo.png" alt="Suzuki" style="height:110px;width:auto;object-fit:contain;">
+                  </div>
+                  <div style="font-family:'Oswald',sans-serif;font-size:13px;text-transform:uppercase;letter-spacing:0.12em;color:#555;margin-top:8px;">Autorisert forhandler</div>
+                </div>
+              </div>
+
+              <!-- CTA -->
+              <div style="margin-top:48px;">
+                <a href="#kontakt" class="btn-red" style="font-size:15px;padding:15px 40px;">Kontakt oss</a>
+              </div>
+            </div>
+
+            <!-- Logo / visual -->
+            <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:24px;align-items:center;">
+              <div style="background:#161616;border:1px solid #1e1e1e;padding:40px;display:flex;align-items:center;justify-content:center;width:100%;position:relative;overflow:hidden;">
+                <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(237,27,36,0.08) 0%,transparent 65%);"></div>
+                <img src="brand_assets/Logo2.png" alt="GMS logo"
+                     style="width:100%;max-width:320px;position:relative;z-index:1;filter:drop-shadow(0 0 24px rgba(237,27,36,0.7)) drop-shadow(0 0 60px rgba(237,27,36,0.3));">
+              </div>
+
+              <!-- Quick contact card -->
+              <div style="background:#161616;border:1px solid #1e1e1e;padding:28px;width:100%;box-sizing:border-box;">
+                <p style="color:#ED1B24;font-family:'Oswald',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;margin:0 0 16px;">Finn oss</p>
+                <p style="color:#ccc;font-family:'Rubik',sans-serif;font-size:15px;margin:0 0 8px;">Ringvegen 13, 2816 Gjøvik</p>
+                <a href="tel:61135000" style="color:#888;font-family:'Rubik',sans-serif;font-size:15px;text-decoration:none;display:block;transition:color 0.15s;"
+                   onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#888'">61 13 50 00</a>
+                <a href="mailto:post@gms-as.no" style="color:#888;font-family:'Rubik',sans-serif;font-size:15px;text-decoration:none;display:block;margin-top:4px;transition:color 0.15s;"
+                   onmouseover="this.style.color='#ED1B24'" onmouseout="this.style.color='#888'">post@gms-as.no</a>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Brand bar -->
+        <section style="background:#ED1B24;padding:28px 24px;">
+          <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:28px;">
+            <span style="color:#fff;font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;opacity:0.9;">Autorisert forhandler:</span>
+            <img src="brand_assets/Suzuki-Logo-PNG-Transparent.png" alt="Suzuki" style="height:44px;width:auto;">
+          </div>
+        </section>
+      `;
+    }
+
+    // ── Router ────────────────────────────────────────────────────
+    const mainPage   = document.getElementById('main-page');
+    const detailPage = document.getElementById('detail-page');
+    const modelIds   = Object.keys(MODELS);
+
+    function route() {
+      const hash = location.hash.replace('#', '');
+
+      if (modelIds.includes(hash)) {
+        detailPage.innerHTML = renderDetail(hash);
+        mainPage.style.display   = 'none';
+        detailPage.style.display = 'block';
+        restoreScroll(hash);
+      } else if (hash === 'utstyr') {
+        detailPage.innerHTML = renderUtstyr();
+        mainPage.style.display   = 'none';
+        detailPage.style.display = 'block';
+        restoreScroll(hash);
+      } else if (hash.startsWith('utstyr-')) {
+        const katId = hash.replace('utstyr-', '');
+        detailPage.innerHTML = renderUtstyrKategori(katId);
+        mainPage.style.display   = 'none';
+        detailPage.style.display = 'block';
+        restoreScroll(hash);
+        activeFilters.merke = activeFilters.segment = activeFilters.klasse = 'Alle';
+        document.addEventListener('click', handleFilterClick);
+      } else if (hash === 'om-oss') {
+        detailPage.innerHTML = renderOmOss();
+        mainPage.style.display   = 'none';
+        detailPage.style.display = 'block';
+        restoreScroll(hash);
+        // Counter animation
+        (function() {
+          const el = document.getElementById('om-oss-counter');
+          if (!el) return;
+          let started = false;
+          const observer = new IntersectionObserver(entries => {
+            if (entries[0].isIntersecting && !started) {
+              started = true;
+              observer.disconnect();
+              const from = 25, to = 41, duration = 1800;
+              const start = performance.now();
+              function tick(now) {
+                const t = Math.min((now - start) / duration, 1);
+                // Ease-out cubic: fast start, slows near end
+                const eased = 1 - Math.pow(1 - t, 3);
+                el.textContent = Math.round(from + (to - from) * eased);
+                if (t < 1) requestAnimationFrame(tick);
+              }
+              requestAnimationFrame(tick);
+            }
+          }, { threshold: 0.5 });
+          observer.observe(el);
+        })();
+      } else if (hash === 'kontakt' || hash === 'kontakt-service') {
+        detailPage.innerHTML = renderContact();
+        mainPage.style.display   = 'none';
+        detailPage.style.display = 'block';
+        restoreScroll(hash);
+        if (hash === 'kontakt-service') {
+          requestAnimationFrame(() => {
+            document.querySelectorAll('.tema-pill').forEach(p => {
+              const isService = p.dataset.tema === 'Service';
+              p.style.background = isService ? '#ED1B24' : '#161616';
+              p.style.color = isService ? '#fff' : '#666';
+              p.style.borderColor = isService ? '#ED1B24' : '#252525';
+            });
+            const tv = document.getElementById('tema-value');
+            if (tv) tv.value = 'Service';
+          });
+        }
+      } else if (hash === 'motorsykler' || hash === 'motorsykler-adventure') {
+        detailPage.innerHTML = renderMotorcycles();
+        mainPage.style.display   = 'none';
+        detailPage.style.display = 'block';
+        restoreScroll(hash);
+        activeFilters.merke = activeFilters.klasse = 'Alle';
+        activeFilters.segment = hash === 'motorsykler-adventure' ? 'Adventure' : 'Alle';
+        document.addEventListener('click', handleFilterClick);
+        // Apply pre-filter after DOM is painted
+        if (hash === 'motorsykler-adventure') {
+          requestAnimationFrame(() => {
+            applyFilters();
+            document.querySelectorAll('.filter-pill[data-filter="segment"]').forEach(p => {
+              p.style.cssText = pillStyle(p.dataset.value === 'Adventure');
+            });
+          });
+        }
+      } else if (hash === 'mopeder') {
+        detailPage.innerHTML = renderVehiclePage({
+          title: 'Alle', titleRed: 'Mopeder', tag: 'Vårt utvalg', ghost: 'MOPED',
+          merker: ['Eli','Vespa'],
+          segments: ['Scooter','Sport','Retro','Maxi-scooter','Mopedscooter'],
+          klasser: ['AM', 'AM 147'],
+          vehicles: [MODELS.eli, MODELS.gts300],
+        });
+        mainPage.style.display   = 'none';
+        detailPage.style.display = 'block';
+        restoreScroll(hash);
+        activeFilters.merke = activeFilters.segment = activeFilters.klasse = 'Alle';
+        document.addEventListener('click', handleFilterClick);
+      } else if (hash === 'atv') {
+        detailPage.innerHTML = renderVehiclePage({
+          title: 'Alle', titleRed: 'ATV', tag: 'Vårt utvalg', ghost: 'ATV',
+          merker: [],
+          segments: ['Sport','Arbeid/Utility','Side-by-side','Quad'],
+          klasser: ['T', 'B', 'Ingen krav'],
+          vehicles: [],
+        });
+        mainPage.style.display   = 'none';
+        detailPage.style.display = 'block';
+        restoreScroll(hash);
+        activeFilters.merke = activeFilters.segment = activeFilters.klasse = 'Alle';
+        document.addEventListener('click', handleFilterClick);
+      } else {
+        mainPage.style.display   = 'block';
+        detailPage.style.display = 'none';
+        document.removeEventListener('click', handleFilterClick);
+        restoreScroll(hash);
+      }
+    }
+
+    // ── Scroll position memory ────────────────────────────────────
+    const scrollMemory = {};
+    let currentHash = '';
+
+    window.addEventListener('hashchange', () => {
+      scrollMemory[currentHash] = window.scrollY;
+      route();
+    });
+
+    function restoreScroll(hash) {
+      const saved = scrollMemory[hash];
+      requestAnimationFrame(() => window.scrollTo({ top: saved || 0, behavior: 'instant' }));
+      currentHash = hash;
+    }
+
+    route();
+  </script>
+
+</body>
+</html>
